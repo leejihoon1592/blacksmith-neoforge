@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "section=0": {
+      "model": "minecraft:block/terracotta"
+    },
+    "section=1": {
+      "model": "blacksmith:block/crucible_upper_corner",
+      "y": 0
+    },
+    "section=2": {
+      "model": "blacksmith:block/crucible_upper_corner",
+      "y": 90
+    },
+    "section=3": {
+      "model": "blacksmith:block/crucible_upper_corner",
+      "y": 180
+    },
+    "section=4": {
+      "model": "blacksmith:block/crucible_upper_corner",
+      "y": 270
+    }
+  }
+}

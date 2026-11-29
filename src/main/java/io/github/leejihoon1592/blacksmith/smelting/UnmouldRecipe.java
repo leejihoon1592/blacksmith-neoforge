@@ -41,8 +41,8 @@ final class UnmouldRecipe extends CustomRecipe {
         if (!hammer || cast.isEmpty()) return ItemStack.EMPTY;
         var data = MouldStandEntity.castData(cast);
         if (data.getInt("CastCoolingTicks") < MouldStandEntity.COOLING_TICKS) return ItemStack.EMPTY;
-        return MouldStandBlock.solidifiedCast(false, data.getString("CastMetal"),
-                data.getInt("CastVolume"));
+        return AlloyCasting.unmould(false, data.getString("CastMetal"),
+                data.getInt("CastVolume"), data.getCompound(AlloyCasting.DATA));
     }
 
     @Override

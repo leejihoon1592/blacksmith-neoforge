@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "top": "minecraft:block/bricks",
+    "front": "minecraft:block/furnace_front",
+    "side": "minecraft:block/bricks"
+  },
+  "parent": "minecraft:block/orientable"
+}

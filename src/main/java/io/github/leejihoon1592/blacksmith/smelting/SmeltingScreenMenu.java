@@ -44,7 +44,6 @@ final class SmeltingScreenMenu extends AbstractContainerMenu {
             }
         };
         addSlot(new InputSlot(inputs, 0, 170, 18));
-        addSlot(new InputSlot(inputs, 1, 206, 18));
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(inventory, 9 + row * 9 + column, 44 + column * 18, 171 + row * 18));
@@ -80,11 +79,11 @@ final class SmeltingScreenMenu extends AbstractContainerMenu {
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack original = slot.getItem().copy();
-        ItemStack stack = index < 2 ? original.copy() : slot.getItem();
-        boolean moved = index < 2 ? moveItemStackTo(stack, 2, slots.size(), true)
-                : moveItemStackTo(stack, 0, 2, false);
+        ItemStack stack = index < 1 ? original.copy() : slot.getItem();
+        boolean moved = index < 1 ? moveItemStackTo(stack, 1, slots.size(), true)
+                : moveItemStackTo(stack, 0, 1, false);
         if (!moved) return ItemStack.EMPTY;
-        if (index < 2 || stack.isEmpty()) slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack);
+        if (index < 1 || stack.isEmpty()) slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack);
         else slot.setChanged();
         return original;
     }

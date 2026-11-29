@@ -1,0 +1,31 @@
+{
+  "key": {
+    "S": {
+      "item": "blacksmith:crucible_straight_wall"
+    },
+    "L": {
+      "item": "blacksmith:crucible_upper_left"
+    },
+    "A": {
+      "item": "blacksmith:crucible_lower_left"
+    },
+    "Z": {
+      "item": "blacksmith:crucible_lower_right"
+    },
+    "R": {
+      "item": "blacksmith:crucible_upper_right"
+    },
+    "B": {
+      "item": "blacksmith:crucible_base"
+    }
+  },
+  "pattern": [
+    "L R",
+    "S S",
+    "ABZ"
+  ],
+  "result": {
+    "id": "blacksmith:unfired_crucible"
+  },
+  "type": "minecraft:crafting_shaped"
+}

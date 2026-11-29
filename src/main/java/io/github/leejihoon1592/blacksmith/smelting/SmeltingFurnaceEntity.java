@@ -17,7 +17,6 @@ final class SmeltingFurnaceEntity extends BlockEntity {
     private ItemStack ore = ItemStack.EMPTY;
     private ItemStack fuel = ItemStack.EMPTY;
 
-    private static final int HEAT_PER_PUMP = 20;
     private static final int HEAT_PER_TICK = 10;
     private static final int TICKS_PER_DEGREE_OF_COOLING = 5;
     private int temperature;
@@ -32,10 +31,14 @@ final class SmeltingFurnaceEntity extends BlockEntity {
         int previousBurn = furnace.burnTicks;
         int previousProgress = furnace.meltTicks;
         var material = material(furnace.ore);
-        boolean assembled = SmeltingFurnaceBlock.structureProblem(state, level, pos) == null;
+        boolean assembled = SmeltingFurnaceBlock.structureProblem(level, pos) == null;
         int inputVolume = inputVolume(furnace.ore);
         boolean canMelt = material != null && inputVolume > 0 && furnace.canStore(material.id(), inputVolume);
         int targetTicks = canMelt ? duration(material) : 0;
+        if (assembled && furnace.burnTicks == 0) {
+            var burn = FireboxEntity.takeFuel(level, SmeltingFurnaceBlock.fireboxPosition(pos));
+            if (burn != null) furnace.ignite(burn.profile(), burn.duration());
+        }
         if (assembled && furnace.burnTicks == 0 && furnace.meltTicks < targetTicks) {
             int burn = SmeltingFuel.burnTime(furnace.fuel);
             if (burn > 0) {
@@ -89,9 +92,17 @@ final class SmeltingFurnaceEntity extends BlockEntity {
         return poured;
     }
 
-    void pumpBellows() {
+    boolean ignite(SmeltingFuel profile, int duration) {
+        if (burnTicks > 0) return false;
+        burningFuel = profile;
+        burnTicks = duration;
+        setChanged();
+        return true;
+    }
+
+    void pumpBellows(int heat) {
         if (burnTicks <= 0 || temperature >= burningFuel.bellowsLimit()) return;
-        temperature = Math.min(burningFuel.bellowsLimit(), temperature + HEAT_PER_PUMP);
+        temperature = Math.min(burningFuel.bellowsLimit(), temperature + heat);
         setChanged();
     }
 
@@ -123,7 +134,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
     boolean canView(Player player) {
         return level != null && !isRemoved() && level == player.level()
                 && player.distanceToSqr(worldPosition.getCenter()) <= 64
-                && SmeltingFurnaceBlock.structureProblem(getBlockState(), level, worldPosition) == null;
+                && SmeltingFurnaceBlock.structureProblem(level, worldPosition) == null;
     }
 
     static boolean isRawOre(ItemStack stack) {

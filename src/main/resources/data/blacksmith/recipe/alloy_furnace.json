@@ -1,0 +1,19 @@
+{
+  "key": {
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "B": {
+      "item": "minecraft:bricks"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BFB",
+    "BBB"
+  ],
+  "result": {
+    "id": "blacksmith:alloy_furnace"
+  },
+  "type": "minecraft:crafting_shaped"
+}

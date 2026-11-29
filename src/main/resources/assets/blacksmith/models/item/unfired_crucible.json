@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "minecraft:item/flower_pot"
+  },
+  "parent": "minecraft:item/generated"
+}

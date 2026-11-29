@@ -1,0 +1,11 @@
+{
+  "result": {
+    "id": "blacksmith:alloy_crucible"
+  },
+  "ingredient": {
+    "item": "blacksmith:unfired_crucible"
+  },
+  "type": "minecraft:smelting",
+  "experience": 0.5,
+  "cookingtime": 200
+}

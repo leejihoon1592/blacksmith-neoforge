@@ -1,12 +1,12 @@
 package io.github.leejihoon1592.blacksmith.smelting;
 
 import com.mojang.serialization.MapCodec;
+import io.github.leejihoon1592.blacksmith.alloy.AlloyFurnaceEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
@@ -66,22 +66,34 @@ final class MouldStandBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        int mould = stack.is(SmeltingBlocks.INGOT_CAST.get()) ? 1 : stack.is(SmeltingBlocks.BLOCK_CAST.get()) ? 2 : 0;
-        if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (mould == 0 || state.getValue(MOULD) != 0) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MouldStandEntity stand) {
-            BlockState installed = state.setValue(MOULD, mould).setValue(OPEN, false);
-            level.setBlockAndUpdate(pos, installed);
-            stand.loadCast(stack, capacity(installed));
-            stack.shrink(1);
-        }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return stack.is(SmeltingBlocks.INGOT_CAST.get()) || stack.is(SmeltingBlocks.BLOCK_CAST.get())
+                ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                 Player player, BlockHitResult hit) {
         int mould = state.getValue(MOULD);
+        if (!isPortable(state) && mould == 0) {
+            BlockPos target = pos.below();
+            int amount = AlloyCasting.emptyPlacedMouldCapacity(level, target);
+            if (amount == 0) return InteractionResult.PASS;
+            if (!level.isClientSide) {
+                SmeltingFurnaceEntity furnace = SmeltingFurnaceBlock.findFromSpoutNeighbour(level, pos);
+                if (furnace != null) {
+                    var poured = furnace.pour(amount, false);
+                    if (poured != null && level.getBlockEntity(target) instanceof MouldStandEntity mouldBelow) {
+                        mouldBelow.setContents(poured.metal(), poured.volume());
+                    } else {
+                        player.displayClientMessage(Component.translatable("smelting.blacksmith.insufficient_metal"), true);
+                    }
+                } else {
+                    AlloyFurnaceEntity.pourFromNearbyFurnace(level, pos);
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (mould == 0) return InteractionResult.PASS;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof MouldStandEntity stand) {
             if (isPortable(state)) {
@@ -91,7 +103,7 @@ final class MouldStandBlock extends Block implements EntityBlock {
                     level.removeBlock(pos, false);
                     player.getInventory().placeItemBackInInventory(detached);
                 } else if (stand.volume() > 0 && stand.coolingPercent() == 100) {
-                    ItemStack result = solidifiedCast(mould == 2, stand.metal(), stand.volume());
+                    ItemStack result = AlloyCasting.unmould(mould == 2, stand.metal(), stand.volume(), stand.alloy());
                     if (!result.isEmpty()) {
                         stand.setContents("", 0);
                         player.getInventory().placeItemBackInInventory(result);
@@ -104,19 +116,6 @@ final class MouldStandBlock extends Block implements EntityBlock {
                 stand.setContents("", 0);
                 level.setBlockAndUpdate(pos, state.setValue(MOULD, 0).setValue(OPEN, false));
                 player.getInventory().placeItemBackInInventory(detached);
-            } else if (state.getValue(OPEN)) {
-                level.setBlockAndUpdate(pos, state.setValue(OPEN, false));
-            } else if (stand.metal().isEmpty()) {
-                SmeltingFurnaceEntity furnace = findAssembledFurnace(level, pos);
-                if (furnace != null) {
-                    var poured = furnace.pour(capacity(state), mould == 1);
-                    if (poured != null) {
-                        stand.setContents(poured.metal(), poured.volume());
-                        level.setBlockAndUpdate(pos, state.setValue(OPEN, true));
-                    } else {
-                        player.displayClientMessage(Component.translatable("smelting.blacksmith.insufficient_metal"), true);
-                    }
-                }
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -132,19 +131,6 @@ final class MouldStandBlock extends Block implements EntityBlock {
         if (id == null) return ItemStack.EMPTY;
         Item result = BuiltInRegistries.ITEM.get(id);
         return result == Items.AIR ? ItemStack.EMPTY : new ItemStack(result);
-    }
-
-    private static SmeltingFurnaceEntity findAssembledFurnace(Level level, BlockPos stand) {
-        for (Direction towardFurnace : Direction.Plane.HORIZONTAL) {
-            BlockPos controller = stand.relative(towardFurnace).above();
-            if (!level.hasChunkAt(controller)) continue;
-            BlockState state = level.getBlockState(controller);
-            if (state.is(SmeltingBlocks.SMELTING_FURNACE.get())
-                    && SmeltingFurnaceBlock.mouldPosition(state, controller).equals(stand)
-                    && SmeltingFurnaceBlock.structureProblem(state, level, controller) == null
-                    && level.getBlockEntity(controller) instanceof SmeltingFurnaceEntity furnace) return furnace;
-        }
-        return null;
     }
 
     @Override

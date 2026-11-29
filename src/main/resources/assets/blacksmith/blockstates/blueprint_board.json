@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,occupied=false": {
+      "model": "blacksmith:block/blueprint_board",
+      "y": 0
+    },
+    "facing=north,occupied=true": {
+      "model": "blacksmith:block/blueprint_board_occupied",
+      "y": 0
+    },
+    "facing=east,occupied=false": {
+      "model": "blacksmith:block/blueprint_board",
+      "y": 90
+    },
+    "facing=east,occupied=true": {
+      "model": "blacksmith:block/blueprint_board_occupied",
+      "y": 90
+    },
+    "facing=south,occupied=false": {
+      "model": "blacksmith:block/blueprint_board",
+      "y": 180
+    },
+    "facing=south,occupied=true": {
+      "model": "blacksmith:block/blueprint_board_occupied",
+      "y": 180
+    },
+    "facing=west,occupied=false": {
+      "model": "blacksmith:block/blueprint_board",
+      "y": 270
+    },
+    "facing=west,occupied=true": {
+      "model": "blacksmith:block/blueprint_board_occupied",
+      "y": 270
+    }
+  }
+}

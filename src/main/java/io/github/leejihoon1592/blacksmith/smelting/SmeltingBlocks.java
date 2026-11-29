@@ -22,11 +22,17 @@ public final class SmeltingBlocks {
             MENUS.register("smelting_furnace",
                     () -> new MenuType<>(SmeltingScreenMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    static final DeferredHolder<MenuType<?>, MenuType<FireboxMenu>> FIREBOX_MENU =
+            MENUS.register("firebox", () -> new MenuType<>(FireboxMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     static final DeferredHolder<Block, Block> SMELTING_FURNACE = BlacksmithMod.BLOCKS.register("smelting_furnace", () -> new SmeltingFurnaceBlock(properties()));
-    static final DeferredHolder<Block, Block> ORE_INLET = part("ore_inlet");
+    static final DeferredHolder<Block, Block> ORE_INLET =
+            BlacksmithMod.BLOCKS.register("ore_inlet", () -> new OreInletBlock(properties()));
     static final DeferredHolder<Block, Block> TAPPING_SPOUT = part("tapping_spout");
     static final DeferredHolder<Block, Block> INGOT_MOULD = BlacksmithMod.BLOCKS.register("ingot_mould", () -> new MouldStandBlock(properties().noOcclusion()));
-    static final DeferredHolder<Block, Block> BELLOWS_INLET = part("bellows_inlet");
+    public static final DeferredHolder<Block, Block> FIREBOX =
+            BlacksmithMod.BLOCKS.register("firebox", () -> new FireboxBlock(properties()));
+    public static final DeferredHolder<Block, Block> BELLOWS_INLET = part("bellows_inlet");
     static final DeferredHolder<Block, Block> BELLOWS = BlacksmithMod.BLOCKS.register("bellows", () -> new BellowsBlock(properties().noOcclusion()));
 
     static final DeferredHolder<Item, Item> SOLIDIFIED_METAL =
@@ -39,6 +45,8 @@ public final class SmeltingBlocks {
 
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, BlacksmithMod.MODID);
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FireboxEntity>> FIREBOX_ENTITY =
+            ENTITIES.register("firebox", () -> BlockEntityType.Builder.of(FireboxEntity::new, FIREBOX.get()).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmeltingFurnaceEntity>> FURNACE_ENTITY =
             ENTITIES.register("smelting_furnace",
                     () -> BlockEntityType.Builder.of(SmeltingFurnaceEntity::new, SMELTING_FURNACE.get()).build(null));
@@ -66,6 +74,7 @@ public final class SmeltingBlocks {
         item("ingot_mould", INGOT_MOULD);
         item("bellows_inlet", BELLOWS_INLET);
         item("bellows", BELLOWS);
+        item("firebox", FIREBOX);
     }
 
     private static DeferredHolder<Block, Block> part(String id) {

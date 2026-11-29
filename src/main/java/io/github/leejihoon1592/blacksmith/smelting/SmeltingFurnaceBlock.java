@@ -65,7 +65,7 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
             if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof SmeltingFurnaceEntity furnace) {
                 furnace.returnInputs(player);
             } else {
-                Component problem = structureProblem(state, level, pos);
+                Component problem = structureProblem(level, pos);
                 if (problem != null) {
                     player.displayClientMessage(problem, true);
                 } else if (level.getBlockEntity(pos) instanceof SmeltingFurnaceEntity furnace) {
@@ -86,17 +86,16 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         boolean ore = SmeltingFurnaceEntity.isSmeltingInput(stack);
-        boolean fuel = SmeltingFuel.burnTime(stack) > 0;
         if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if ((!ore && !fuel) || (stack.getItem() instanceof BlockItem && structureProblem(state, level, pos) != null)) {
+        if (!ore || (stack.getItem() instanceof BlockItem && structureProblem(level, pos) != null)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
-            Component problem = structureProblem(state, level, pos);
+            Component problem = structureProblem(level, pos);
             if (problem != null) {
                 player.displayClientMessage(problem, true);
             } else if (level.getBlockEntity(pos) instanceof SmeltingFurnaceEntity furnace) {
-                boolean inserted = furnace.insert(player, stack, !ore);
+                boolean inserted = furnace.insert(player, stack, false);
                 player.displayClientMessage(Component.translatable(inserted
                         ? "smelting.blacksmith.input_added" : "smelting.blacksmith.input_full"), true);
             }
@@ -120,34 +119,50 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
                 SmeltingFurnaceEntity.tick(world, pos, currentState, (SmeltingFurnaceEntity) entity);
     }
 
-    static BlockPos bellowsPosition(BlockState state, BlockPos pos) {
-        return pos.below().relative(state.getValue(FACING).getCounterClockWise(), 2);
+    static BlockPos fireboxPosition(BlockPos pos) {
+        return pos.below(2);
     }
 
-    static BlockPos mouldPosition(BlockState state, BlockPos pos) {
-        return pos.below().relative(state.getValue(FACING));
-    }
-
-    static Component structureProblem(BlockState state, Level level, BlockPos pos) {
-        Direction front = state.getValue(FACING);
-        Direction right = front.getCounterClockWise();
-        BlockPos base = pos.below();
-        BlockPos[] positions = {pos.above(), base, mouldPosition(state, pos), base.relative(right),
-                bellowsPosition(state, pos)};
-        Block[] required = {SmeltingBlocks.ORE_INLET.get(), SmeltingBlocks.TAPPING_SPOUT.get(),
-                SmeltingBlocks.INGOT_MOULD.get(), SmeltingBlocks.BELLOWS_INLET.get(), SmeltingBlocks.BELLOWS.get()};
+    static Component structureProblem(Level level, BlockPos pos) {
+        BlockPos spout = pos.below();
+        BlockPos[] positions = {pos.above(), spout, fireboxPosition(pos)};
+        Block[] required = {SmeltingBlocks.ORE_INLET.get(), SmeltingBlocks.TAPPING_SPOUT.get(), SmeltingBlocks.FIREBOX.get()};
         for (int i = 0; i < positions.length; i++) {
             BlockPos part = positions[i];
-            if (!level.hasChunkAt(part) || !level.getBlockState(part).is(required[i])
-                    || (required[i] == SmeltingBlocks.INGOT_MOULD.get() && MouldStandBlock.isPortable(level.getBlockState(part)))) {
+            if (!level.hasChunkAt(part) || !level.getBlockState(part).is(required[i])) {
                 return Component.translatable("smelting.blacksmith.missing_part", required[i].getName(),
                         part.getX(), part.getY(), part.getZ());
             }
         }
-        BlockPos handle = base.relative(right, 3);
-        if (!level.hasChunkAt(handle) || !level.isEmptyBlock(handle)) {
-            return Component.translatable("smelting.blacksmith.clear_handle", handle.getX(), handle.getY(), handle.getZ());
+        boolean hasStand = false;
+        boolean hasInlet = false;
+        for (BlockPos part : surrounding(spout)) {
+            if (part.equals(spout) || !level.hasChunkAt(part)) continue;
+            BlockState partState = level.getBlockState(part);
+            hasStand |= partState.is(SmeltingBlocks.INGOT_MOULD.get()) && !MouldStandBlock.isPortable(partState);
+            hasInlet |= partState.is(SmeltingBlocks.BELLOWS_INLET.get());
+        }
+        if (!hasStand) return missingAroundSpout(SmeltingBlocks.INGOT_MOULD.get());
+        if (!hasInlet) return missingAroundSpout(SmeltingBlocks.BELLOWS_INLET.get());
+        return null;
+    }
+
+    static SmeltingFurnaceEntity findFromSpoutNeighbour(Level level, BlockPos part) {
+        for (BlockPos spout : surrounding(part)) {
+            if (spout.equals(part) || !level.hasChunkAt(spout)
+                    || !level.getBlockState(spout).is(SmeltingBlocks.TAPPING_SPOUT.get())) continue;
+            BlockPos controller = spout.above();
+            if (level.getBlockEntity(controller) instanceof SmeltingFurnaceEntity furnace
+                    && structureProblem(level, controller) == null) return furnace;
         }
         return null;
+    }
+
+    private static Iterable<BlockPos> surrounding(BlockPos center) {
+        return BlockPos.betweenClosed(center.offset(-1, 0, -1), center.offset(1, 0, 1));
+    }
+
+    private static Component missingAroundSpout(Block part) {
+        return Component.translatable("smelting.blacksmith.missing_spout_neighbour", part.getName());
     }
 }

@@ -1,18 +1,78 @@
 {
   "variants": {
-    "facing=north": {
+    "compression=0,facing=north": {
       "model": "blacksmith:block/bellows"
     },
-    "facing=east": {
+    "compression=0,facing=east": {
       "model": "blacksmith:block/bellows",
       "y": 90
     },
-    "facing=south": {
+    "compression=0,facing=south": {
       "model": "blacksmith:block/bellows",
       "y": 180
     },
-    "facing=west": {
+    "compression=0,facing=west": {
       "model": "blacksmith:block/bellows",
+      "y": 270
+    },
+    "compression=1,facing=north": {
+      "model": "blacksmith:block/bellows_compressed_1"
+    },
+    "compression=1,facing=east": {
+      "model": "blacksmith:block/bellows_compressed_1",
+      "y": 90
+    },
+    "compression=1,facing=south": {
+      "model": "blacksmith:block/bellows_compressed_1",
+      "y": 180
+    },
+    "compression=1,facing=west": {
+      "model": "blacksmith:block/bellows_compressed_1",
+      "y": 270
+    },
+    "compression=2,facing=north": {
+      "model": "blacksmith:block/bellows_compressed_2"
+    },
+    "compression=2,facing=east": {
+      "model": "blacksmith:block/bellows_compressed_2",
+      "y": 90
+    },
+    "compression=2,facing=south": {
+      "model": "blacksmith:block/bellows_compressed_2",
+      "y": 180
+    },
+    "compression=2,facing=west": {
+      "model": "blacksmith:block/bellows_compressed_2",
+      "y": 270
+    },
+    "compression=3,facing=north": {
+      "model": "blacksmith:block/bellows_compressed_3"
+    },
+    "compression=3,facing=east": {
+      "model": "blacksmith:block/bellows_compressed_3",
+      "y": 90
+    },
+    "compression=3,facing=south": {
+      "model": "blacksmith:block/bellows_compressed_3",
+      "y": 180
+    },
+    "compression=3,facing=west": {
+      "model": "blacksmith:block/bellows_compressed_3",
+      "y": 270
+    },
+    "compression=4,facing=north": {
+      "model": "blacksmith:block/bellows_compressed_4"
+    },
+    "compression=4,facing=east": {
+      "model": "blacksmith:block/bellows_compressed_4",
+      "y": 90
+    },
+    "compression=4,facing=south": {
+      "model": "blacksmith:block/bellows_compressed_4",
+      "y": 180
+    },
+    "compression=4,facing=west": {
+      "model": "blacksmith:block/bellows_compressed_4",
       "y": 270
     }
   }

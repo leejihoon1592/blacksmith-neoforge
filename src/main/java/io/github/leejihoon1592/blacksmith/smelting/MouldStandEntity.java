@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 final class MouldStandEntity extends BlockEntity {
     private String metal = "";
+    private CompoundTag alloy = new CompoundTag();
 
     static final int COOLING_TICKS = 200;
     private int volume;
@@ -47,6 +48,7 @@ final class MouldStandEntity extends BlockEntity {
         int castVolume = castMetal.isEmpty() ? 0
                 : Math.clamp(data.contains("CastVolume") ? data.getInt("CastVolume") : capacity, 0, capacity);
         this.metal = castVolume == 0 ? "" : castMetal;
+        alloy = AlloyCasting.METAL.equals(this.metal) ? data.getCompound(AlloyCasting.DATA) : new CompoundTag();
         this.volume = castVolume;
         this.coolingTicks = castVolume == 0 ? 0 : Math.clamp(data.getInt("CastCoolingTicks"), 0, COOLING_TICKS);
         contentsChanged();
@@ -58,6 +60,7 @@ final class MouldStandEntity extends BlockEntity {
             tag.putString("CastMetal", metal);
             tag.putInt("CastVolume", volume);
             tag.putInt("CastCoolingTicks", coolingTicks);
+            if (!alloy.isEmpty()) tag.put(AlloyCasting.DATA, alloy.copy());
         });
     }
 
@@ -69,6 +72,8 @@ final class MouldStandEntity extends BlockEntity {
         return metal;
     }
 
+    CompoundTag alloy() { return alloy; }
+
     int volume() {
         return volume;
     }
@@ -77,6 +82,7 @@ final class MouldStandEntity extends BlockEntity {
         coolingTicks = 0;
         this.volume = volume;
         this.metal = metal;
+        alloy = new CompoundTag();
         contentsChanged();
     }
 
@@ -117,6 +123,7 @@ final class MouldStandEntity extends BlockEntity {
         tag.putInt("Volume", volume);
         tag.putInt("CoolingTicks", coolingTicks);
         tag.putString("Metal", metal);
+        if (!alloy.isEmpty()) tag.put(AlloyCasting.DATA, alloy.copy());
     }
 
     @Override
@@ -126,6 +133,7 @@ final class MouldStandEntity extends BlockEntity {
         int capacity = MouldStandBlock.capacity(getBlockState());
         volume = metal.isEmpty() ? 0 : Math.clamp(tag.contains("Volume") ? tag.getInt("Volume") : capacity, 0, capacity);
         if (volume == 0) metal = "";
+        alloy = AlloyCasting.METAL.equals(metal) ? tag.getCompound(AlloyCasting.DATA) : new CompoundTag();
         coolingTicks = volume == 0 ? 0 : Math.clamp(tag.getInt("CoolingTicks"), 0, COOLING_TICKS);
     }
 }

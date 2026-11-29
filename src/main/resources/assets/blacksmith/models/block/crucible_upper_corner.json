@@ -1,0 +1,104 @@
+{
+  "textures": {
+    "particle": "minecraft:block/terracotta",
+    "clay": "minecraft:block/terracotta"
+  },
+  "elements": [
+    {
+      "faces": {
+        "east": {
+          "texture": "#clay"
+        },
+        "down": {
+          "texture": "#clay"
+        },
+        "north": {
+          "texture": "#clay"
+        },
+        "west": {
+          "texture": "#clay"
+        },
+        "south": {
+          "texture": "#clay"
+        },
+        "up": {
+          "texture": "#clay"
+        }
+      },
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "from": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#clay"
+        },
+        "down": {
+          "texture": "#clay"
+        },
+        "north": {
+          "texture": "#clay"
+        },
+        "west": {
+          "texture": "#clay"
+        },
+        "south": {
+          "texture": "#clay"
+        },
+        "up": {
+          "texture": "#clay"
+        }
+      },
+      "to": [
+        16,
+        14,
+        3
+      ],
+      "from": [
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#clay"
+        },
+        "down": {
+          "texture": "#clay"
+        },
+        "north": {
+          "texture": "#clay"
+        },
+        "west": {
+          "texture": "#clay"
+        },
+        "south": {
+          "texture": "#clay"
+        },
+        "up": {
+          "texture": "#clay"
+        }
+      },
+      "to": [
+        3,
+        14,
+        16
+      ],
+      "from": [
+        0,
+        3,
+        3
+      ]
+    }
+  ]
+}

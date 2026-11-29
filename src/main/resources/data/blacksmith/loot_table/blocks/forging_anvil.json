@@ -1,0 +1,81 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "blacksmith:forging_anvil",
+              "properties": [
+                "metal"
+              ]
+            },
+            {
+              "function": "minecraft:copy_custom_data",
+              "ops": [
+                {
+                  "op": "replace",
+                  "target": "AnvilMaterial",
+                  "source": "AnvilMaterial"
+                }
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "blacksmith:forging_anvil",
+          "conditions": [
+            {
+              "block": "blacksmith:forging_anvil",
+              "properties": {
+                "end": "false"
+              },
+              "condition": "minecraft:block_state_property"
+            }
+          ],
+          "type": "minecraft:item"
+        },
+        {
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "blacksmith:forging_anvil",
+              "properties": [
+                "metal"
+              ]
+            },
+            {
+              "function": "minecraft:copy_custom_data",
+              "ops": [
+                {
+                  "op": "replace",
+                  "target": "AnvilMaterial",
+                  "source": "AnvilMaterial"
+                }
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "blacksmith:forging_anvil_right",
+          "conditions": [
+            {
+              "block": "blacksmith:forging_anvil",
+              "properties": {
+                "end": "true"
+              },
+              "condition": "minecraft:block_state_property"
+            }
+          ],
+          "type": "minecraft:item"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

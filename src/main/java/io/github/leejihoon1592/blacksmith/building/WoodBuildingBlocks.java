@@ -16,10 +16,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class WoodBuildingBlocks {
+    private static final List<DeferredHolder<Item, Item>> ITEMS = new ArrayList<>();
+
     private WoodBuildingBlocks() {}
 
     public static void register() {
-        List<DeferredHolder<Item, Item>> items = new ArrayList<>();
+        List<DeferredHolder<Item, Item>> items = ITEMS;
         addWood(items, "oak", Blocks.OAK_PLANKS);
         addWood(items, "spruce", Blocks.SPRUCE_PLANKS);
         addWood(items, "birch", Blocks.BIRCH_PLANKS);
@@ -81,6 +83,10 @@ public final class WoodBuildingBlocks {
                 .icon(() -> new ItemStack(items.getFirst().get()))
                 .displayItems((parameters, output) -> items.forEach(item -> output.accept(item.get())))
                 .build());
+    }
+
+    public static boolean isInBuildingTab(DeferredHolder<Item, ? extends Item> item) {
+        return ITEMS.contains(item);
     }
 
     private static void addWood(List<DeferredHolder<Item, Item>> items, String name, Block planks) {

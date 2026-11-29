@@ -1,0 +1,14 @@
+{
+  "key": {
+    "C": {
+      "item": "minecraft:clay_ball"
+    }
+  },
+  "pattern": [
+    "CCC"
+  ],
+  "result": {
+    "id": "blacksmith:crucible_base"
+  },
+  "type": "minecraft:crafting_shaped"
+}

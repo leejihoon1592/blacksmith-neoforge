@@ -69,7 +69,9 @@ public class BlacksmithMod
         MetalIngots.registerCreativeTab();
         io.github.leejihoon1592.blacksmith.building.WoodBuildingBlocks.register();
         ResearchRegistry.register(modEventBus);
+        io.github.leejihoon1592.blacksmith.blueprint.BlueprintTable.register(modEventBus);
         io.github.leejihoon1592.blacksmith.smelting.SmeltingBlocks.register(modEventBus);
+        io.github.leejihoon1592.blacksmith.alloy.AlloyTrial.register(modEventBus);
 
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);

@@ -4,10 +4,15 @@ import java.util.List;
 import java.util.OptionalDouble;
 
 import io.github.leejihoon1592.blacksmith.BlacksmithMod;
+import io.github.leejihoon1592.blacksmith.alloy.AlloyTrial;
+import io.github.leejihoon1592.blacksmith.blueprint.BlueprintTable;
+import io.github.leejihoon1592.blacksmith.blueprint.ForgingAnvilEntity;
+import io.github.leejihoon1592.blacksmith.smelting.AlloyCasting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +32,12 @@ public final class MaterialTooltips {
 
         ItemStack stack = event.getItemStack();
         List<Component> tooltip = event.getToolTip();
-        if (stack.getItem() instanceof RawFragmentItem) {
+        if (stack.is(AlloyTrial.ALLOY_INGOT.get())) {
+            appendAlloyDetails(stack, tooltip);
+        } else if (stack.is(BlueprintTable.ANVIL_ITEM.get()) || stack.is(BlueprintTable.ANVIL_RIGHT_ITEM.get())) {
+            var material = ForgingAnvilEntity.itemMaterial(stack);
+            if (material.contains("Durability")) appendStoredStats(material, tooltip);
+        } else if (stack.getItem() instanceof RawFragmentItem) {
             String host = RawFragmentItem.researchHost(stack);
             switch (host) {
                 case "stone", "deepslate", "netherrack", "end_stone" ->
@@ -50,6 +60,27 @@ public final class MaterialTooltips {
                 add(tooltip, property, knownValue(inventory, material, property), "");
             }
         }
+    }
+
+    private static void appendAlloyDetails(ItemStack stack, List<Component> tooltip) {
+        var data = AlloyCasting.ingotData(stack);
+        if (data.isEmpty()) return;
+
+        tooltip.add(Component.translatable("tooltip.blacksmith.alloy.bonus",
+                data.getInt("BonusPercent")).withStyle(ChatFormatting.GRAY));
+        appendStoredStats(data, tooltip);
+    }
+
+    private static void appendStoredStats(CompoundTag data, List<Component> tooltip) {
+        addLine(tooltip, "point", data.getInt("MeltingPoint") + " °C");
+        addLine(tooltip, "range", data.getInt("ForgingMinimum") + "–" + data.getInt("ForgingMaximum") + " °C");
+        addLine(tooltip, "durability", Double.toString(data.getDouble("Durability")));
+        addLine(tooltip, "hardness", Double.toString(data.getDouble("Hardness")));
+        addLine(tooltip, "elasticity", Double.toString(data.getDouble("Elasticity")));
+        addLine(tooltip, "polish", Double.toString(data.getDouble("Polish")));
+        addLine(tooltip, "conductivity", Double.toString(data.getDouble("Conductivity")));
+        addLine(tooltip, "weight", Integer.toString(data.getInt("Weight")));
+        addLine(tooltip, "difficulty", Integer.toString(data.getInt("Difficulty")));
     }
 
     private static OptionalDouble knownValue(Inventory inventory, String material, String property) {

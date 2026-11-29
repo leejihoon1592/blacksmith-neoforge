@@ -51,11 +51,15 @@ public final class MetalIngots {
                     output.accept(BlacksmithMod.GUIDEBOOK.get());
                     output.accept(BlacksmithMod.MATERIAL_JOURNAL.get());
                     output.accept(BlacksmithMod.WEAPON_LEDGER.get());
-                    io.github.leejihoon1592.blacksmith.research.ResearchRegistry.creative(output);
                     ALL.forEach(ingot -> output.accept(ingot.get()));
                     OTHER_MATERIALS.forEach(item -> output.accept(item.get()));
                 })
                 .build());
+    }
+
+    public static boolean isInMaterialsTab(DeferredHolder<Item, ? extends Item> item) {
+        return item.equals(BlacksmithMod.GUIDEBOOK) || item.equals(BlacksmithMod.MATERIAL_JOURNAL)
+                || item.equals(BlacksmithMod.WEAPON_LEDGER) || ALL.contains(item) || OTHER_MATERIALS.contains(item);
     }
 
     private MetalIngots() {}
