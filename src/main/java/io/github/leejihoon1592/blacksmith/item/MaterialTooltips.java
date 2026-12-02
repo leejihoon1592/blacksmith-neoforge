@@ -6,6 +6,8 @@ import java.util.OptionalDouble;
 import io.github.leejihoon1592.blacksmith.BlacksmithMod;
 import io.github.leejihoon1592.blacksmith.alloy.AlloyTrial;
 import io.github.leejihoon1592.blacksmith.blueprint.BlueprintTable;
+import io.github.leejihoon1592.blacksmith.blueprint.DaggerStats;
+import io.github.leejihoon1592.blacksmith.blueprint.DaggerStyle;
 import io.github.leejihoon1592.blacksmith.blueprint.ForgingAnvilEntity;
 import io.github.leejihoon1592.blacksmith.smelting.AlloyCasting;
 import net.minecraft.ChatFormatting;
@@ -28,12 +30,22 @@ public final class MaterialTooltips {
 
     @SubscribeEvent
     public static void appendDetails(ItemTooltipEvent event) {
+        var daggerLines = DaggerStats.displayLines(event.getItemStack(), false);
+        event.getToolTip().addAll(daggerLines);
         if (!Screen.hasShiftDown()) return;
 
         ItemStack stack = event.getItemStack();
         List<Component> tooltip = event.getToolTip();
         if (stack.is(AlloyTrial.ALLOY_INGOT.get())) {
             appendAlloyDetails(stack, tooltip);
+        } else if (stack.getItem() instanceof ForgedBladeItem) {
+            var material = ForgedBladeItem.material(stack);
+            if (material.contains("Durability")) appendMaterialProperties(material, tooltip);
+            String category = DaggerStyle.partCategory(stack);
+            if (!category.isEmpty()) {
+                tooltip.add(Component.translatable("tooltip.blacksmith.weapon_part." + category)
+                        .withStyle(ChatFormatting.GRAY));
+            }
         } else if (stack.is(BlueprintTable.ANVIL_ITEM.get()) || stack.is(BlueprintTable.ANVIL_RIGHT_ITEM.get())) {
             var material = ForgingAnvilEntity.itemMaterial(stack);
             if (material.contains("Durability")) appendStoredStats(material, tooltip);
@@ -74,6 +86,10 @@ public final class MaterialTooltips {
     private static void appendStoredStats(CompoundTag data, List<Component> tooltip) {
         addLine(tooltip, "point", data.getInt("MeltingPoint") + " °C");
         addLine(tooltip, "range", data.getInt("ForgingMinimum") + "–" + data.getInt("ForgingMaximum") + " °C");
+        appendMaterialProperties(data, tooltip);
+    }
+
+    private static void appendMaterialProperties(CompoundTag data, List<Component> tooltip) {
         addLine(tooltip, "durability", Double.toString(data.getDouble("Durability")));
         addLine(tooltip, "hardness", Double.toString(data.getDouble("Hardness")));
         addLine(tooltip, "elasticity", Double.toString(data.getDouble("Elasticity")));

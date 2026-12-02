@@ -1,7 +1,9 @@
 newmtl slot0
 Kd 1 1 1
-map_Kd minecraft:block/dark_oak_planks
+map_Kd minecraft:block/white_concrete
+neoforge_TintIndex 0
 
 newmtl slot1
 Kd 1 1 1
-map_Kd minecraft:block/brown_concrete
+map_Kd minecraft:block/light_gray_concrete
+neoforge_TintIndex 0

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/handheld",
+  "loader": "neoforge:obj",
+  "model": "blacksmith:models/item/forging_billet.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "gui_light": "front",
+  "textures": {"particle": "minecraft:block/iron_block"},
+  "display": {
+    "gui": {"rotation": [30, 25, 0], "scale": [1.1, 1.1, 1.1]}
+  }
+}

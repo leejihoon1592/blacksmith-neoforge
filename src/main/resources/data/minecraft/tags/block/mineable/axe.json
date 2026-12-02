@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "blacksmith:assembly_table",
     "blacksmith:oak_quarter_planks",
     "blacksmith:oak_vertical_stairs",
     "blacksmith:spruce_quarter_planks",

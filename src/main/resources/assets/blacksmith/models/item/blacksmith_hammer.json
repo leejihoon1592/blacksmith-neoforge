@@ -1,0 +1,45 @@
+{
+  "loader": "neoforge:obj",
+  "model": "blacksmith:models/item/blacksmith_hammer.obj",
+  "gui_light": "front",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "textures": {
+    "particle": "minecraft:block/white_concrete"
+  },
+  "display": {
+    "gui": {
+      "rotation": [19, -28, -29],
+      "scale": [0.98, 0.98, 0.98]
+    },
+    "ground": {
+      "rotation": [0, 0, -35],
+      "translation": [0, 2, 0],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "fixed": {
+      "rotation": [0, 0, -36],
+      "scale": [0.95, 0.95, 0.95]
+    },
+    "firstperson_righthand": {
+      "rotation": [-32.267, 80.937, 38.536],
+      "translation": [-0.025, 3.085, -0.829],
+      "scale": [0.59, 0.59, 0.59]
+    },
+    "firstperson_lefthand": {
+      "rotation": [-32.267, -99.063, -38.536],
+      "translation": [-0.025, 3.085, -0.829],
+      "scale": [0.59, 0.59, 0.59]
+    },
+    "thirdperson_righthand": {
+      "rotation": [126.193, 56.402, -101.793],
+      "translation": [1.668, 2.591, 0.708],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [126.193, 56.402, -101.793],
+      "translation": [1.668, 2.591, 0.708],
+      "scale": [0.7, 0.7, 0.7]
+    }
+  }
+}

@@ -1,0 +1,231 @@
+package io.github.leejihoon1592.blacksmith.blueprint;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.component.ItemContainerContents;
+
+final class AssemblyMenu extends AbstractContainerMenu {
+    static final int ASSEMBLE = 0;
+    static final int DISASSEMBLE = 1;
+    private static final int PARTS = 4;
+    private static final int WEAPON_INPUT = PARTS + 1;
+    private static final int INVENTORY_START = WEAPON_INPUT + 1 + PARTS;
+    private final DataSlot mode = DataSlot.standalone();
+    private final SimpleContainer weaponInput = new SimpleContainer(1);
+    private final SimpleContainer recoveredParts = new SimpleContainer(PARTS);
+    private boolean disassemblyStarted;
+    private final SimpleContainer parts = new SimpleContainer(PARTS);
+    private final SimpleContainer output = new SimpleContainer(1);
+    private final ContainerLevelAccess access;
+
+    AssemblyMenu(int id, Inventory inventory) {
+        this(id, inventory, ContainerLevelAccess.NULL);
+    }
+
+    AssemblyMenu(int id, Inventory inventory, ContainerLevelAccess access) {
+        super(BlueprintTable.ASSEMBLY_MENU.get(), id);
+        this.access = access;
+        for (int i = 0; i < PARTS; i++) addPart(i);
+        addSlot(new Slot(output, 0, 80, 76) {
+            @Override public boolean isActive() { return !isDisassembling(); }
+            @Override public boolean mayPickup(Player player) { return isActive(); }
+            @Override public boolean mayPlace(ItemStack stack) { return false; }
+
+            @Override public void onTake(Player player, ItemStack stack) {
+                if (!player.level().isClientSide) parts.clearContent();
+                super.onTake(player, stack);
+            }
+        });
+        addSlot(new Slot(weaponInput, 0, 80, 53) {
+            @Override public boolean isActive() { return isDisassembling(); }
+            @Override public boolean mayPickup(Player player) { return isActive(); }
+            @Override public boolean mayPlace(ItemStack stack) {
+                return isActive() && !disassemblyStarted
+                        && (!weaponInput.getItem(0).isEmpty() || recoveredParts.isEmpty())
+                        && !storedParts(stack).isEmpty();
+            }
+            @Override public int getMaxStackSize() { return 1; }
+        });
+        for (int i = 0; i < PARTS; i++) {
+            addSlot(new Slot(recoveredParts, i, 17 + i * 42, 78) {
+                @Override public boolean isActive() { return isDisassembling(); }
+                @Override public boolean mayPickup(Player player) { return isActive(); }
+                @Override public boolean mayPlace(ItemStack stack) { return false; }
+
+                @Override public void onTake(Player player, ItemStack stack) {
+                    if (!player.level().isClientSide) {
+                        if (!disassemblyStarted) {
+                            disassemblyStarted = true;
+                            weaponInput.setItem(0, ItemStack.EMPTY);
+                        }
+                        if (recoveredParts.isEmpty()) disassemblyStarted = false;
+                    }
+                    super.onTake(player, stack);
+                }
+            });
+        }
+        addDataSlot(mode);
+        parts.addListener(this::slotsChanged);
+        weaponInput.addListener(container -> {
+            if (!disassemblyStarted) {
+                access.execute((level, pos) -> {
+                    var contents = storedParts(weaponInput.getItem(0));
+                    for (int i = 0; i < PARTS; i++) {
+                        recoveredParts.setItem(i, contents.isEmpty() ? ItemStack.EMPTY : contents.get(i).copy());
+                    }
+                });
+            }
+        });
+        for (int i = 0; i < 27; i++) addSlot(new Slot(inventory, i + 9, 8 + i % 9 * 18, 149 + i / 9 * 18));
+        for (int i = 0; i < 9; i++) addSlot(new Slot(inventory, i, 8 + i * 18, 207));
+    }
+
+    boolean isDisassembling() {
+        return mode.get() == DISASSEMBLE;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id != ASSEMBLE && id != DISASSEMBLE) return false;
+        mode.set(id);
+        return true;
+    }
+
+    @Override
+    public void clicked(int slot, int button, ClickType click, Player player) {
+        int part = slot - WEAPON_INPUT - 1;
+        ItemStack carried = getCarried();
+        if (isDisassembling() && click == ClickType.PICKUP && button == 0
+                && part >= 0 && part < PARTS && isAssemblyPart(part, carried)) {
+            if (player.level().isClientSide || !stillValid(player) || disassemblyStarted) return;
+            ItemStack weapon = weaponInput.getItem(0);
+            var components = storedParts(weapon);
+            if (components.isEmpty()) return;
+            String category = DaggerStyle.partCategory(components.getFirst());
+            if (!DaggerStyle.partCategory(carried).equals(category)) return;
+            for (int i = 0; i < components.size(); i++) {
+                if (i != part && !DaggerStyle.partCategory(components.get(i)).equals(category)) return;
+            }
+
+            ItemStack oldPart = components.set(part, carried.copyWithCount(1));
+            ItemStack updated = weapon.copy();
+            applyParts(updated, components);
+            EnchantmentHelper.updateEnchantments(updated, enchantments -> {
+                for (var entry : weapon.getEnchantments().entrySet()) {
+                    enchantments.set(entry.getKey(), entry.getIntValue() - 1);
+                }
+            });
+            updated.setDamageValue(Math.min(weapon.getDamageValue(), updated.getMaxDamage() - 1));
+            weaponInput.setItem(0, updated);
+            carried.shrink(1);
+            if (!carried.isEmpty()) player.getInventory().placeItemBackInInventory(oldPart);
+            else setCarried(oldPart);
+            broadcastChanges();
+            return;
+        }
+        super.clicked(slot, button, click, player);
+    }
+
+    private static void applyParts(ItemStack weapon, List<ItemStack> components) {
+        weapon.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(components));
+        int grade = components.stream().mapToInt(ForgingQuality::storedGrade).sum() / components.size();
+        DaggerStats.apply(weapon, components, grade);
+        CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> tag.putInt("ForgingGrade", grade));
+    }
+
+    private List<ItemStack> storedParts(ItemStack weapon) {
+        if (!DaggerStyle.isForgedWeapon(weapon)) return List.of();
+        var contents = weapon.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        var stored = NonNullList.withSize(PARTS, ItemStack.EMPTY);
+        contents.copyInto(stored);
+        for (int i = 0; i < PARTS; i++) {
+            ItemStack part = stored.get(i);
+            if (part.isEmpty() || part.getCount() != 1 || !isAssemblyPart(i, part)) return List.of();
+        }
+        return stored;
+    }
+
+    private boolean isAssemblyPart(int index, ItemStack stack) {
+        return DaggerStyle.partIndex(stack.getItem()) == index;
+    }
+
+    ItemStack result() {
+        return output.getItem(0);
+    }
+
+    private void addPart(int index) {
+        addSlot(new Slot(parts, index, 17 + index * 42, 51) {
+            @Override public boolean isActive() { return !isDisassembling(); }
+            @Override public boolean mayPickup(Player player) { return isActive(); }
+            @Override public boolean mayPlace(ItemStack stack) { if (!isActive() || !isAssemblyPart(index, stack)) return false;
+                for (int i = 0; i < PARTS; i++) {
+                    ItemStack other = parts.getItem(i);
+                    if (i != index && !other.isEmpty()
+                            && !DaggerStyle.partCategory(other).equals(DaggerStyle.partCategory(stack))) return false;
+                }
+                return true; }
+            @Override public int getMaxStackSize() { return 1; }
+        });
+    }
+
+    @Override
+    public void slotsChanged(net.minecraft.world.Container container) {
+        access.execute((level, pos) -> {
+            if (level.isClientSide) return;
+            String category = DaggerStyle.partCategory(parts.getItem(0));
+            List<ItemStack> components = new ArrayList<>(PARTS);
+            for (int i = 0; i < PARTS; i++) {
+                ItemStack part = parts.getItem(i);
+                if (!isAssemblyPart(i, part) || !DaggerStyle.partCategory(part).equals(category)) {
+                    output.setItem(0, ItemStack.EMPTY);
+                    return;
+                }
+                components.add(part);
+            }
+            ItemStack result = new ItemStack(DaggerStyle.weaponForPart(components.getFirst()));
+            applyParts(result, components);
+            output.setItem(0, result);
+        });
+    }
+
+    @Override public boolean stillValid(Player player) {
+        return stillValid(access, player, BlueprintTable.ASSEMBLY_TABLE.get());
+    }
+
+    @Override public void removed(Player player) {
+        super.removed(player);
+        access.execute((level, pos) -> {
+            clearContainer(player, parts);
+            clearContainer(player, weaponInput);
+            if (disassemblyStarted) clearContainer(player, recoveredParts);
+        });
+    }
+
+    @Override public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = slots.get(index);
+        if (!slot.isActive() || !slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+        boolean moved = index < INVENTORY_START ? moveItemStackTo(stack, INVENTORY_START, slots.size(), true)
+                : isDisassembling() ? moveItemStackTo(stack, WEAPON_INPUT, WEAPON_INPUT + 1, false)
+                : moveItemStackTo(stack, 0, PARTS, false);
+        if (!moved) return ItemStack.EMPTY;
+        if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
+        else slot.setChanged();
+        if (index < INVENTORY_START) slot.onTake(player, original);
+        return original;
+    }
+}

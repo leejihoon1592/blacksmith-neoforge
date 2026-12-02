@@ -133,6 +133,8 @@ final class SmeltingFurnaceEntity extends BlockEntity {
 
     boolean canView(Player player) {
         return level != null && !isRemoved() && level == player.level()
+                && level.getBlockState(worldPosition).is(getBlockState().getBlock())
+                && level.getBlockEntity(worldPosition) == this
                 && player.distanceToSqr(worldPosition.getCenter()) <= 64
                 && SmeltingFurnaceBlock.structureProblem(level, worldPosition) == null;
     }

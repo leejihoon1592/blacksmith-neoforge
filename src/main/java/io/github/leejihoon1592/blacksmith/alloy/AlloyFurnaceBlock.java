@@ -1,5 +1,6 @@
 package io.github.leejihoon1592.blacksmith.alloy;
 
+import io.github.leejihoon1592.blacksmith.WorkstationMenus;
 import com.mojang.serialization.MapCodec;
 import io.github.leejihoon1592.blacksmith.smelting.SmeltingBlocks;
 import net.minecraft.world.InteractionHand;
@@ -88,6 +89,7 @@ final class AlloyFurnaceBlock extends HorizontalDirectionalBlock implements Enti
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!state.is(next.getBlock())) WorkstationMenus.closeInvalid(level);
         if (!level.isClientSide && !state.is(next.getBlock())
                 && level.getBlockEntity(pos) instanceof AlloyFurnaceEntity furnace) {
             furnace.dropInputs(level);

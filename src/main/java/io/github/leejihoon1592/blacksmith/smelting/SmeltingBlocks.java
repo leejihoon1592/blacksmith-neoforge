@@ -25,6 +25,13 @@ public final class SmeltingBlocks {
     static final DeferredHolder<MenuType<?>, MenuType<FireboxMenu>> FIREBOX_MENU =
             MENUS.register("firebox", () -> new MenuType<>(FireboxMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    static final DeferredHolder<MenuType<?>, MenuType<ForgeHearthMenu>> FORGE_HEARTH_MENU =
+            MENUS.register("forge_hearth", () -> new MenuType<>(ForgeHearthMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    static final DeferredHolder<Block, Block> FORGE_HEARTH = BlacksmithMod.BLOCKS.register(
+            "forge_hearth", () -> new ForgeHearthBlock(properties().noOcclusion().lightLevel(
+                    state -> state.getValue(ForgeHearthBlock.LIT) ? 11 : 0)));
+
     static final DeferredHolder<Block, Block> SMELTING_FURNACE = BlacksmithMod.BLOCKS.register("smelting_furnace", () -> new SmeltingFurnaceBlock(properties()));
     static final DeferredHolder<Block, Block> ORE_INLET =
             BlacksmithMod.BLOCKS.register("ore_inlet", () -> new OreInletBlock(properties()));
@@ -45,6 +52,10 @@ public final class SmeltingBlocks {
 
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, BlacksmithMod.MODID);
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ForgeHearthEntity>> FORGE_HEARTH_ENTITY =
+            ENTITIES.register("forge_hearth", () -> BlockEntityType.Builder.of(
+                    ForgeHearthEntity::new, FORGE_HEARTH.get()).build(null));
+
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FireboxEntity>> FIREBOX_ENTITY =
             ENTITIES.register("firebox", () -> BlockEntityType.Builder.of(FireboxEntity::new, FIREBOX.get()).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmeltingFurnaceEntity>> FURNACE_ENTITY =
@@ -75,6 +86,7 @@ public final class SmeltingBlocks {
         item("bellows_inlet", BELLOWS_INLET);
         item("bellows", BELLOWS);
         item("firebox", FIREBOX);
+        item("forge_hearth", FORGE_HEARTH);
     }
 
     private static DeferredHolder<Block, Block> part(String id) {

@@ -1,28 +1,33 @@
 package io.github.leejihoon1592.blacksmith.blueprint;
 
 import io.github.leejihoon1592.blacksmith.BlacksmithMod;
+import io.github.leejihoon1592.blacksmith.item.ForgedBladeItem;
+import io.github.leejihoon1592.blacksmith.smelting.ForgeHeat;
+import io.github.leejihoon1592.blacksmith.smelting.ForgingGrid;
 import io.github.leejihoon1592.blacksmith.smelting.MetalPalette;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.BlockItemStateProperties;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = BlacksmithMod.MODID, value = Dist.CLIENT)
 public final class ForgingScreen extends AbstractContainerScreen<ForgingMenu> {
-    private Button action;
-
     public ForgingScreen(ForgingMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageHeight = 194;
-        inventoryLabelY = 101;
+        imageHeight = 212;
+        inventoryLabelY = 119;
     }
 
     @SubscribeEvent
@@ -42,6 +47,23 @@ public final class ForgingScreen extends AbstractContainerScreen<ForgingMenu> {
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tint) -> tint == 0 ? 0xff000000 | ForgedBladeItem.color(stack) : -1,
+                BlueprintTable.FORGED_BLADE.get(), BlueprintTable.SHORT_SWORD_BLADE.get(), BlueprintTable.LONG_SWORD_BLADE.get(), BlueprintTable.GREAT_SWORD_BLADE.get(), BlueprintTable.ULTRA_GREAT_SWORD_BLADE.get(), BlueprintTable.FORGING_BILLET.get());
+        event.register((stack, tint) -> tint == 0 ? gripColor(stack) : -1,
+                BlueprintTable.DAGGER_GRIP.get(), BlueprintTable.DAGGER_GUARD.get(), BlueprintTable.DAGGER_POMMEL.get(),
+                BlueprintTable.SHORT_SWORD_GRIP.get(), BlueprintTable.SHORT_SWORD_GUARD.get(), BlueprintTable.SHORT_SWORD_POMMEL.get(),
+                BlueprintTable.LONG_SWORD_GRIP.get(), BlueprintTable.LONG_SWORD_GUARD.get(), BlueprintTable.LONG_SWORD_POMMEL.get(),
+                BlueprintTable.GREAT_SWORD_GRIP.get(), BlueprintTable.GREAT_SWORD_GUARD.get(), BlueprintTable.GREAT_SWORD_POMMEL.get(),
+                BlueprintTable.ULTRA_GREAT_SWORD_GRIP.get(), BlueprintTable.ULTRA_GREAT_SWORD_GUARD.get(), BlueprintTable.ULTRA_GREAT_SWORD_POMMEL.get());
+        event.register((stack, tint) -> {
+            var parts = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+            if (tint == 0) return 0xff000000 | ForgedBladeItem.color(parts.copyOne());
+            int index = switch (tint) { case 1 -> 2; case 2 -> 1; case 3 -> 3; default -> -1; };
+            if (index >= 0) return parts.stream().skip(index).findFirst().map(ForgingScreen::gripColor).orElse(-1);
+            return -1;
+        }, BlueprintTable.CLASSIC_DAGGER.get(), BlueprintTable.SHORT_SWORD.get(), BlueprintTable.LONG_SWORD.get(), BlueprintTable.GREAT_SWORD.get(), BlueprintTable.ULTRA_GREAT_SWORD.get());
+        event.register((stack, tint) -> tint == 0 ? 0xff000000 | ForgingToolRecipe.color(stack) : -1,
+                BlueprintTable.TONGS.get(), BlueprintTable.HAMMER.get());
         event.register((stack, tint) -> {
             if (tint != 0) return -1;
             var material = ForgingAnvilEntity.itemMaterial(stack);
@@ -53,22 +75,20 @@ public final class ForgingScreen extends AbstractContainerScreen<ForgingMenu> {
     }
 
     @Override
-    protected void init() {
-        super.init();
-        action = addRenderableWidget(Button.builder(label("start"), button -> {
-            if (minecraft.gameMode != null) {
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
-                        menu.started() ? ForgingMenu.CANCEL : ForgingMenu.START);
-            }
-        }).bounds(leftPos + 105, topPos + 33, 63, 20).build());
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        action.setMessage(label(menu.started() ? "cancel" : "start"));
-        action.active = menu.started() || menu.ready();
-        super.render(graphics, mouseX, mouseY, partialTick);
-        renderTooltip(graphics, mouseX, mouseY);
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        var lines = super.getTooltipFromContainerItem(stack);
+        if (hoveredSlot == null || hoveredSlot.index == 0 || hoveredSlot.index > ForgingGrid.SIZE) return lines;
+        if (ForgeHeat.range(stack) == null || minecraft.level == null) return lines;
+        var tooltip = new ArrayList<>(lines);
+        tooltip.add(Component.translatable("gui.blacksmith.forge_hearth.ingot_temperature",
+                ForgeHeat.temperature(stack, minecraft.level.getGameTime())));
+        return tooltip;
     }
 
     @Override
@@ -78,20 +98,34 @@ public final class ForgingScreen extends AbstractContainerScreen<ForgingMenu> {
             int x = leftPos + slot.x;
             int y = topPos + slot.y;
             graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xff554634);
-            graphics.fill(x, y, x + 16, y + 16, menu.started() && slot.index < 2 ? 0xff453b32 : 0xff97876b);
+            int index = slot.index - 1;
+            boolean reserved = index >= 0 && index < ForgingGrid.SIZE
+                    && ForgingGrid.anchor(menu::workpiece, index) != index;
+            graphics.fill(x, y, x + 16, y + 16, reserved ? 0xff746650 : 0xff97876b);
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
-        graphics.drawCenteredString(font, label("blueprint"), 39, 22, 0xff403022);
-        graphics.drawCenteredString(font, label("ingot"), 79, 22, 0xff403022);
-        if (!menu.blueprint().isEmpty()) {
-            String name = font.plainSubstrByWidth(menu.blueprint().getHoverName().getString(), 160);
-            graphics.drawString(font, name, 8, 62, 0xff403022, false);
+        graphics.drawCenteredString(font, label("blueprint"), 138, 24, 0xff403022);
+        if (menu.blueprint().isEmpty()) {
+            graphics.drawWordWrap(font, label("no_blueprint"), 105, 61, 61, 0xff403022);
+            return;
         }
-        if (menu.started()) graphics.drawString(font, label("started"), 8, 79, 0xff403022, false);
+        var pattern = ForgingPattern.forBlueprint(menu.blueprint());
+        if (pattern.isEmpty()) {
+            graphics.drawWordWrap(font, label("no_pattern"), 105, 61, 61, 0xff403022);
+        } else if (minecraft.level != null) {
+            var status = pattern.get().status(menu::workpiece, minecraft.level.getGameTime());
+            graphics.drawWordWrap(font, status.label(), 105, 61, 61, 0xff403022);
+        }
+    }
+
+    private static int gripColor(ItemStack stack) {
+        var material = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound("GripMaterial");
+        if (!material.contains("Color")) material = ForgedBladeItem.material(stack);
+        return material.contains("Color") ? 0xff000000 | material.getInt("Color") : -1;
     }
 
     private static Component label(String key) {

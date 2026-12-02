@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "blacksmith:forge_hearth",
     "blacksmith:raw_duracilium_block",
     "blacksmith:duracilium_ore",
     "blacksmith:deepslate_duracilium_ore",

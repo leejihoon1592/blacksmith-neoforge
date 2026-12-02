@@ -1,0 +1,29 @@
+newmtl blade_slot0
+Kd 1 1 1
+map_Kd minecraft:block/iron_block
+neoforge_TintIndex 0
+
+newmtl blade_slot1
+Kd 1 1 1
+map_Kd minecraft:block/light_gray_concrete
+neoforge_TintIndex 0
+
+newmtl guard_slot0
+Kd 1 1 1
+map_Kd minecraft:block/white_concrete
+neoforge_TintIndex 2
+
+newmtl grip_slot0
+Kd 1 1 1
+map_Kd minecraft:block/white_concrete
+neoforge_TintIndex 1
+
+newmtl grip_slot1
+Kd 1 1 1
+map_Kd minecraft:block/light_gray_concrete
+neoforge_TintIndex 1
+
+newmtl pommel_slot0
+Kd 1 1 1
+map_Kd minecraft:block/white_concrete
+neoforge_TintIndex 3

@@ -73,8 +73,8 @@ final class BellowsBlock extends HorizontalDirectionalBlock {
         Direction facing = context.getHorizontalDirection();
         for (Direction direction : new Direction[]{facing, facing.getClockWise(),
                 facing.getCounterClockWise(), facing.getOpposite()}) {
-            if (context.getLevel().getBlockState(context.getClickedPos().relative(direction))
-                    .is(SmeltingBlocks.BELLOWS_INLET.get())) {
+            BlockState target = context.getLevel().getBlockState(context.getClickedPos().relative(direction));
+            if (target.is(SmeltingBlocks.BELLOWS_INLET.get()) || target.is(SmeltingBlocks.FORGE_HEARTH.get())) {
                 return defaultBlockState().setValue(FACING, direction);
             }
         }
@@ -105,6 +105,10 @@ final class BellowsBlock extends HorizontalDirectionalBlock {
     static void deliverAir(BlockState state, Level level, BlockPos pos, int heat) {
         Direction towardInlet = state.getValue(FACING);
         BlockPos inlet = pos.relative(towardInlet);
+        if (level.getBlockEntity(inlet) instanceof ForgeHearthEntity hearth) {
+            hearth.pumpBellows(heat);
+            return;
+        }
         BlockPos alloyController = inlet.above().relative(towardInlet.getClockWise());
         if (level.getBlockState(inlet).is(SmeltingBlocks.BELLOWS_INLET.get())
                 && level.hasChunkAt(alloyController)

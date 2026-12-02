@@ -1,5 +1,6 @@
 package io.github.leejihoon1592.blacksmith.smelting;
 
+import io.github.leejihoon1592.blacksmith.WorkstationMenus;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -105,6 +106,7 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!state.is(next.getBlock())) WorkstationMenus.closeInvalid(level);
         if (!level.isClientSide && !state.is(next.getBlock())
                 && level.getBlockEntity(pos) instanceof SmeltingFurnaceEntity furnace) {
             furnace.dropInputs();

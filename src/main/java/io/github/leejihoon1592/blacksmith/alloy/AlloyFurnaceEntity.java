@@ -46,7 +46,10 @@ public final class AlloyFurnaceEntity extends BlockEntity {
     void dropInputs(Level level) {
         if (batch.failed()) return;
         if (poured == 0) {
-            Containers.dropContents(level, worldPosition, inputs);
+            if (batch.status() == AlloyBatch.Status.ACTIVE
+                    && batch.progress().stream().noneMatch(charge -> charge.meltedTicks() > 0)) {
+                Containers.dropContents(level, worldPosition, inputs);
+            }
         } else {
             batch.result().ifPresent(result -> {
                 var data = AlloyTrialMenu.castingData(result, AlloyTrialMenu.calculateProperties(inputs));

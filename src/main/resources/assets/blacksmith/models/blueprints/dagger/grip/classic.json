@@ -5,6 +5,6 @@
   "automatic_culling": false,
   "emissive_ambient": false,
   "textures": {
-    "particle": "minecraft:block/dark_oak_planks"
+    "particle": "minecraft:block/iron_block"
   }
 }

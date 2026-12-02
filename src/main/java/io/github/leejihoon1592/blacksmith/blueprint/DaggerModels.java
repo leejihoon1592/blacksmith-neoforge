@@ -1,0 +1,155 @@
+package io.github.leejihoon1592.blacksmith.blueprint;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import io.github.leejihoon1592.blacksmith.BlacksmithMod;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+
+@EventBusSubscriber(modid = BlacksmithMod.MODID, value = Dist.CLIENT)
+public final class DaggerModels {
+    private static final List<String> PART_ITEMS =
+            List.of("forged_dagger_blade", "dagger_guard", "dagger_grip", "dagger_pommel");
+    private static final List<String> SHORT_SWORD_PART_ITEMS =
+            List.of("short_sword_blade", "short_sword_guard", "short_sword_grip", "short_sword_pommel");
+
+    private static final List<String> LONG_SWORD_PART_ITEMS =
+            List.of("long_sword_blade", "long_sword_guard", "long_sword_grip", "long_sword_pommel");
+    private static final List<String> GREAT_SWORD_PART_ITEMS =
+            List.of("great_sword_blade", "great_sword_guard", "great_sword_grip", "great_sword_pommel");
+    private static final List<String> ULTRA_GREAT_SWORD_PART_ITEMS =
+            List.of("ultra_great_sword_blade", "ultra_great_sword_guard", "ultra_great_sword_grip", "ultra_great_sword_pommel");
+
+    private DaggerModels() {}
+
+    @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterAdditional event) {
+        for (DaggerStyle style : DaggerStyle.values()) {
+            if (hasFirstPersonBlade(style)) {
+                event.register(model("dagger_assembled", style, "blade_first_person"));
+            }
+            for (String part : DaggerStyle.PART_NAMES) {
+                event.register(model("dagger_assembled", style, part));
+                if (style != DaggerStyle.CLASSIC) event.register(model("dagger_parts", style, part));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void bakeModels(ModelEvent.ModifyBakingResult event) {
+        var models = event.getModels();
+        for (int i = 0; i < PART_ITEMS.size(); i++) {
+            String part = DaggerStyle.PART_NAMES.get(i);
+            for (String item : List.of(PART_ITEMS.get(i), SHORT_SWORD_PART_ITEMS.get(i), LONG_SWORD_PART_ITEMS.get(i), GREAT_SWORD_PART_ITEMS.get(i), ULTRA_GREAT_SWORD_PART_ITEMS.get(i))) {
+                models.computeIfPresent(ModelResourceLocation.inventory(id(item)), (key, base) ->
+                        new OverrideModel(base, stack ->
+                                models.getOrDefault(model("dagger_parts", DaggerStyle.of(stack), part), base)));
+            }
+        }
+        for (String item : List.of("classic_dagger", "short_sword", "long_sword", "great_sword", "ultra_great_sword")) {
+            models.computeIfPresent(ModelResourceLocation.inventory(id(item)), (key, base) -> new OverrideModel(base, stack -> {
+                var contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+                var parts = contents.stream().toList();
+                if (parts.size() != DaggerStyle.PART_NAMES.size()
+                        || parts.stream().allMatch(part -> DaggerStyle.of(part) == DaggerStyle.CLASSIC)) return base;
+                var pieces = new ArrayList<BakedModel>(parts.size());
+                for (int i = 0; i < parts.size(); i++) {
+                    var piece = models.get(model("dagger_assembled", DaggerStyle.of(parts.get(i)),
+                            DaggerStyle.PART_NAMES.get(i)));
+                    if (piece == null) return base;
+                    pieces.add(piece);
+                }
+                var bladeStyle = DaggerStyle.of(parts.getFirst());
+                var firstPersonBlade = hasFirstPersonBlade(bladeStyle) && item.equals(bladeStyle.category())
+                        ? models.get(model("dagger_assembled", bladeStyle, "blade_first_person"))
+                        : null;
+                return new AssembledModel(base, pieces, bladeStyle, firstPersonBlade);
+            }));
+        }
+    }
+
+    private static boolean hasFirstPersonBlade(DaggerStyle style) {
+        return switch (style.category()) {
+            case "long_sword", "great_sword", "ultra_great_sword" -> true;
+            default -> false;
+        };
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(BlacksmithMod.MODID, path);
+    }
+
+    private static ModelResourceLocation model(String directory, DaggerStyle style, String part) {
+        return ModelResourceLocation.standalone(id("item/" + directory + "/" + style.id + "/" + part));
+    }
+
+    private static final class OverrideModel extends BakedModelWrapper<BakedModel> {
+        private final ItemOverrides overrides;
+
+        OverrideModel(BakedModel base, java.util.function.Function<ItemStack, BakedModel> resolveModel) {
+            super(base);
+            overrides = new ItemOverrides() {
+                @Override
+                public BakedModel resolve(BakedModel model, ItemStack stack, ClientLevel level,
+                                          LivingEntity entity, int seed) {
+                    return resolveModel.apply(stack);
+                }
+            };
+        }
+
+        @Override public ItemOverrides getOverrides() { return overrides; }
+    }
+
+    private static final class AssembledModel extends BakedModelWrapper<BakedModel> {
+        private final List<BakedModel> pieces;
+        private final DaggerStyle bladeStyle;
+        private final BakedModel firstPersonBlade;
+
+        AssembledModel(BakedModel base, List<BakedModel> pieces, DaggerStyle bladeStyle, BakedModel firstPersonBlade) {
+            super(base);
+            this.pieces = List.copyOf(pieces);
+            this.bladeStyle = bladeStyle;
+            this.firstPersonBlade = firstPersonBlade;
+        }
+
+        @Override
+        public BakedModel applyTransform(ItemDisplayContext context, PoseStack poses, boolean leftHand) {
+            originalModel.applyTransform(context, poses, leftHand);
+            if (bladeStyle == DaggerStyle.PAEDO
+                    && (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
+                        || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND)) {
+                // The grip center is y=0.23 in the uncentered mesh.
+                poses.translate(0, -0.27, 0);
+                poses.mulPose(Axis.ZP.rotationDegrees(leftHand ? -10 : 10));
+                poses.translate(0, 0.27, 0);
+            }
+            if (firstPersonBlade != null && (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                    || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND)) {
+                var firstPersonPieces = new ArrayList<>(pieces);
+                firstPersonPieces.set(0, firstPersonBlade);
+                return new AssembledModel(originalModel, firstPersonPieces, bladeStyle, null);
+            }
+            return this;
+        }
+
+        @Override
+        public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) {
+            return pieces;
+        }
+    }
+}

@@ -203,6 +203,11 @@ public final class ResearchBlockEntity extends BlockEntity implements Container,
     @Override public ItemStack removeItem(int slot, int amount) { ItemStack result = ContainerHelper.removeItem(items, slot, amount); setChanged(); return result; }
     @Override public ItemStack removeItemNoUpdate(int slot) { return ContainerHelper.takeItem(items, slot); }
     @Override public void setItem(int slot, ItemStack stack) { items.set(slot, stack); setChanged(); }
-    @Override public boolean stillValid(Player player) { return level != null && level.getBlockEntity(worldPosition) == this && player.distanceToSqr(worldPosition.getX()+0.5, worldPosition.getY()+0.5, worldPosition.getZ()+0.5) <= 64; }
+    @Override public boolean stillValid(Player player) {
+        return level != null && level == player.level() && !isRemoved()
+                && level.getBlockState(worldPosition).is(getBlockState().getBlock())
+                && level.getBlockEntity(worldPosition) == this
+                && player.distanceToSqr(worldPosition.getCenter()) <= 64;
+    }
     @Override public void clearContent() { items.clear(); setChanged(); }
 }

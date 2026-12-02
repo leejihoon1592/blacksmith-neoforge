@@ -1,5 +1,6 @@
 package io.github.leejihoon1592.blacksmith.smelting;
 
+import io.github.leejihoon1592.blacksmith.WorkstationMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -30,6 +31,7 @@ final class FireboxBlock extends Block implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
+        if (!state.is(replacement.getBlock())) WorkstationMenus.closeInvalid(level);
         if (!level.isClientSide && !replacement.is(this)
                 && level.getBlockEntity(pos) instanceof FireboxEntity firebox) firebox.dropFuel(level);
         super.onRemove(state, level, pos, replacement, moved);

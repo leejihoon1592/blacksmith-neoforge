@@ -1,3 +1,4 @@
 newmtl slot0
 Kd 1 1 1
-map_Kd minecraft:block/iron_block
+map_Kd minecraft:block/white_concrete
+neoforge_TintIndex 0

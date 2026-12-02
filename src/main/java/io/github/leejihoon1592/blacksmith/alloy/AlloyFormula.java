@@ -6,7 +6,7 @@ import io.github.leejihoon1592.blacksmith.research.thermal.MaterialPhysics;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
 
-final class AlloyFormula {
+public final class AlloyFormula {
     record Properties(Stats baseStats, Stats finalStats, int weight, int difficulty,
                       int meltingPoint, int forgingMinimum, int forgingMaximum, int color) {}
 
@@ -44,14 +44,29 @@ final class AlloyFormula {
         return new Stat(base, boosted);
     }
 
-    private static int color(Stats stats) {
+    public static int color(Stats stats) {
         double red = 60 + (stats.polish() + stats.conductivity()) * 3;
         double green = 60 + stats.elasticity() * 6;
         double blue = 60 + stats.hardness() * 6;
         double gray = (red + green + blue) / 3;
         double density = stats.durability() / 2;
-        return channel(red, gray, density) << 16 | channel(green, gray, density) << 8
-                | channel(blue, gray, density);
+        return brightenColor(channel(red, gray, density) << 16 | channel(green, gray, density) << 8
+                | channel(blue, gray, density));
+    }
+
+    public static int brightenColor(int color) {
+        int r = color >>> 16 & 255;
+        int g = color >>> 8 & 255;
+        int b = color & 255;
+        int brightnessDeficit = 110 * 3 - (r + g + b);
+        int lift = Math.max(0, (brightnessDeficit + 2) / 3);
+        int headroom = 255 - Math.max(r, Math.max(g, b));
+        if (lift > headroom) {
+            // At this brightness only one channel can saturate, leaving two to lift.
+            lift = (brightnessDeficit - headroom + 1) / 2;
+        }
+        return Math.min(255, r + lift) << 16 | Math.min(255, g + lift) << 8
+                | Math.min(255, b + lift);
     }
 
     private static int channel(double raw, double gray, double density) {

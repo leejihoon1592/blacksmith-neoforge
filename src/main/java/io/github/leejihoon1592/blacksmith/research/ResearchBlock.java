@@ -1,5 +1,6 @@
 package io.github.leejihoon1592.blacksmith.research;
 
+import io.github.leejihoon1592.blacksmith.WorkstationMenus;
 import io.github.leejihoon1592.blacksmith.research.thermal.ResearchMenu;
 
 import net.minecraft.core.BlockPos;
@@ -53,6 +54,7 @@ public final class ResearchBlock extends BaseEntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!state.is(next.getBlock())) WorkstationMenus.closeInvalid(level);
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof ResearchBlockEntity station) {
             if (!level.isClientSide) station.dropContents();
             level.updateNeighbourForOutputSignal(pos, this);

@@ -1,0 +1,9 @@
+newmtl slot0
+Kd 1 1 1
+map_Kd blacksmith:item/dagger/metal_light
+neoforge_TintIndex 2
+
+newmtl slot1
+Kd 1 1 1
+map_Kd blacksmith:item/dagger/metal_dark
+neoforge_TintIndex 2

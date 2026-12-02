@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:item/handheld",
+  "loader": "neoforge:obj",
+  "model": "blacksmith:models/blueprints/dagger/blade/classic.obj",
+  "mtl_override": "blacksmith:models/item/forged_dagger_blade.mtl",
+  "gui_light": "front",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  },
+  "display": {
+    "gui": {"rotation": [8, -8, -38], "translation": [-0.4, -0.5, 0], "scale": [1.65, 1.26, 1.26]},
+    "firstperson_righthand": {"rotation": [0, -48, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, 48, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "fixed": {"rotation": [0, 0, 0], "scale": [1, 1, 1]},
+    "ground": {"translation": [0, 2, 0], "scale": [0.6, 0.6, 0.6]}
+  }
+}

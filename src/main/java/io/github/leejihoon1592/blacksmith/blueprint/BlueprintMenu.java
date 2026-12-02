@@ -18,24 +18,26 @@ import net.minecraft.world.item.Items;
 final class BlueprintMenu extends AbstractContainerMenu {
     private static final int FIRST_PLAYER_SLOT = 14;
     private static final Pattern MODEL_PATH = Pattern.compile("blueprints/[a-z0-9_-]+/[a-z0-9_-]+/[a-z0-9_-]+");
-    private final SimpleContainer table = new SimpleContainer(FIRST_PLAYER_SLOT);
+    private final SimpleContainer materials;
+    private final SimpleContainer output = new SimpleContainer(FIRST_PLAYER_SLOT - 2);
     private final ContainerLevelAccess access;
 
     BlueprintMenu(int id, Inventory inventory) {
-        this(id, inventory, ContainerLevelAccess.NULL);
+        this(id, inventory, ContainerLevelAccess.NULL, new SimpleContainer(2));
     }
 
-    BlueprintMenu(int id, Inventory inventory, ContainerLevelAccess access) {
+    BlueprintMenu(int id, Inventory inventory, ContainerLevelAccess access, SimpleContainer materials) {
         super(BlueprintTable.MENU.get(), id);
         this.access = access;
-        addSlot(new Slot(table, 0, 248, 26) {
+        this.materials = materials;
+        addSlot(new Slot(materials, 0, 248, 26) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(Items.PAPER); }
         });
-        addSlot(new Slot(table, 1, 274, 26) {
+        addSlot(new Slot(materials, 1, 274, 26) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(BlueprintTable.PEN.get()); }
         });
         for (int i = 0; i < 12; i++) {
-            addSlot(new Slot(table, i + 2, 242 + i % 3 * 18, 53 + i / 3 * 18) {
+            addSlot(new Slot(output, i, 242 + i % 3 * 18, 53 + i / 3 * 18) {
                 @Override public boolean mayPlace(ItemStack stack) { return false; }
             });
         }
@@ -44,7 +46,7 @@ final class BlueprintMenu extends AbstractContainerMenu {
     }
 
     boolean hasDraftingMaterials() {
-        return table.getItem(0).is(Items.PAPER) && table.getItem(1).is(BlueprintTable.PEN.get());
+        return materials.getItem(0).is(Items.PAPER) && materials.getItem(1).is(BlueprintTable.PEN.get());
     }
 
     static boolean isDraftablePath(String model) {
@@ -68,11 +70,11 @@ final class BlueprintMenu extends AbstractContainerMenu {
         String[] names = model.split("/");
         ItemStack blueprint = PartBlueprintItem.create(names[1], names[2], names[3], BlacksmithMod.MODID + ":" + model);
         int empty = -1;
-        for (int i = 2; i < FIRST_PLAYER_SLOT; i++) {
-            ItemStack output = table.getItem(i);
-            if (output.isEmpty() && empty == -1) empty = i;
-            if (ItemStack.isSameItemSameComponents(output, blueprint) && output.getCount() < output.getMaxStackSize()) {
-                table.setItem(i, output.copyWithCount(output.getCount() + 1));
+        for (int i = 0; i < output.getContainerSize(); i++) {
+            ItemStack existing = output.getItem(i);
+            if (existing.isEmpty() && empty == -1) empty = i;
+            if (ItemStack.isSameItemSameComponents(existing, blueprint) && existing.getCount() < existing.getMaxStackSize()) {
+                output.setItem(i, existing.copyWithCount(existing.getCount() + 1));
                 finishDraft();
                 return;
             }
@@ -81,12 +83,12 @@ final class BlueprintMenu extends AbstractContainerMenu {
             player.displayClientMessage(Component.translatable("gui.blacksmith.blueprint.output_full"), true);
             return;
         }
-        table.setItem(empty, blueprint);
+        output.setItem(empty, blueprint);
         finishDraft();
     }
 
     private void finishDraft() {
-        table.removeItem(0, 1);
+        materials.removeItem(0, 1);
         broadcastChanges();
     }
 
@@ -98,7 +100,7 @@ final class BlueprintMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
-        access.execute((level, pos) -> clearContainer(player, table));
+        access.execute((level, pos) -> clearContainer(player, output));
     }
 
     @Override

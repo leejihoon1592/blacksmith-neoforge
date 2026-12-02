@@ -36,7 +36,7 @@ public final class AlloyTrialScreen extends AbstractContainerScreen<AlloyTrialMe
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> {
             var data = AlloyCasting.ingotData(stack);
-            return layer == 0 && data.contains("Color") ? 0xff000000 | data.getInt("Color") : -1;
+            return layer == 0 && data.contains("Color") ? 0xff000000 | AlloyFormula.brightenColor(data.getInt("Color")) : -1;
         }, AlloyTrial.ALLOY_INGOT.get());
     }
 

@@ -58,7 +58,7 @@ final class AnvilAssemblyRecipe extends CustomRecipe {
                         id.getPath().substring(0, id.getPath().length() - 6) + "_block"));
     }
 
-    private static CompoundTag material(ItemStack ingot) {
+    static CompoundTag material(ItemStack ingot) {
         if (ingot.is(AlloyTrial.ALLOY_INGOT.get())) {
             var data = AlloyCasting.ingotData(ingot);
             return data.contains("Color") && data.contains("Durability") ? data : new CompoundTag();

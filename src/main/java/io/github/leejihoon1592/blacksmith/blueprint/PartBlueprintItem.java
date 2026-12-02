@@ -41,6 +41,14 @@ final class PartBlueprintItem extends Item {
                 name("variant", data.getString("Variant")));
     }
 
+    static Component workpieceName(ItemStack blueprint) {
+        var data = blueprint.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        return Component.translatable("gui.blacksmith.forging.workpiece",
+                name("category", data.getString("Category")),
+                name("part", data.getString("Part")),
+                name("variant", data.getString("Variant")));
+    }
+
     static Component name(String kind, String id) {
         return Component.translatableWithFallback("gui.blacksmith.blueprint." + kind + "." + id, id.replace('_', ' '));
     }

@@ -1,0 +1,8 @@
+newmtl metal
+Kd 1 1 1
+map_Kd minecraft:block/white_concrete
+neoforge_TintIndex 0
+
+newmtl wood
+Kd 1 1 1
+map_Kd minecraft:block/spruce_log

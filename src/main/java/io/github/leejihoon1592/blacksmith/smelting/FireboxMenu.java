@@ -25,6 +25,7 @@ final class FireboxMenu extends AbstractContainerMenu {
 
     @Override public boolean stillValid(Player player) {
         return firebox == null || (!firebox.isRemoved()
+                && player.level().getBlockState(firebox.getBlockPos()).is(SmeltingBlocks.FIREBOX.get())
                 && player.level().getBlockEntity(firebox.getBlockPos()) == firebox
                 && player.distanceToSqr(firebox.getBlockPos().getCenter()) <= 64);
     }
