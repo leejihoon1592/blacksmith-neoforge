@@ -6,7 +6,13 @@ import io.github.leejihoon1592.blacksmith.BlacksmithMod;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.component.DataComponents;
@@ -77,13 +83,15 @@ public final class DaggerModels {
                         || parts.stream().allMatch(part -> DaggerStyle.of(part) == DaggerStyle.CLASSIC
                                 && CustomBlueprints.model(part, true) == null)) return base;
                 var pieces = new ArrayList<BakedModel>(parts.size());
+                boolean twoShafts = item.equals("long_spear") && !parts.get(1).isEmpty();
                 for (int i = 0; i < parts.size(); i++) {
                     if (i == 1 && DaggerStyle.isSpear(item) && parts.get(i).isEmpty()) continue;
+                    boolean shaft = twoShafts && (i == 1 || i == 2);
+                    String part = shaft ? "grip" : DaggerStyle.PART_NAMES.get(i);
                     var piece = resolvePart(models, parts.get(i), true,
-                            models.get(model("dagger_assembled", DaggerStyle.of(parts.get(i)),
-                                    DaggerStyle.PART_NAMES.get(i))));
+                            models.get(model("dagger_assembled", DaggerStyle.of(parts.get(i)), part)));
                     if (piece == null) return base;
-                    pieces.add(piece);
+                    pieces.add(shaft ? halfShaft(piece, i == 1) : piece);
                 }
                 var bladeStyle = DaggerStyle.of(parts.getFirst());
                 var firstPersonBlade = CustomBlueprints.model(parts.getFirst(), true) == null
@@ -93,6 +101,33 @@ public final class DaggerModels {
                 return new AssembledModel(base, pieces, bladeStyle, firstPersonBlade);
             }));
         }
+    }
+
+    private static BakedModel halfShaft(BakedModel model, boolean upper) {
+        // The full long-spear shaft spans y=-0.045 to y=1.405 in OBJ coordinates.
+        float offset = upper ? 0.7025F : -0.0225F;
+        int tint = upper ? 1 : 2;
+        var quads = model.getQuads(null, null, RandomSource.create(0)).stream().map(quad -> {
+            int[] vertices = quad.getVertices().clone();
+            int stride = vertices.length / 4;
+            for (int i = 1; i < vertices.length; i += stride) {
+                vertices[i] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i]) * 0.5F + offset);
+            }
+            return new BakedQuad(vertices, tint, quad.getDirection(), quad.getSprite(), quad.isShade(),
+                    quad.hasAmbientOcclusion());
+        }).toList();
+        return new BakedModelWrapper<>(model) {
+            @Override
+            public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random) {
+                return side == null ? quads : List.of();
+            }
+
+            @Override
+            public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random,
+                                           ModelData data, RenderType renderType) {
+                return getQuads(state, side, random);
+            }
+        };
     }
 
     private static BakedModel resolvePart(java.util.Map<ModelResourceLocation, BakedModel> models,

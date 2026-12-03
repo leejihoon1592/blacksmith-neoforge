@@ -1,4 +1,7 @@
 {
+  "gui.blacksmith.assembly.sword": "Sword",
+  "gui.blacksmith.assembly.short_spear": "Short Spear",
+  "gui.blacksmith.assembly.long_spear": "Long Spear",
   "gui.blacksmith.blueprint.builtin": "Default",
   "gui.blacksmith.blueprint.custom": "Custom",
   "item.blacksmith.forging_billet": "Forging Billet",

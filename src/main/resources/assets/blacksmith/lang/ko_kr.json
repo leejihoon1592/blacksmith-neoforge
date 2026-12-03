@@ -1,4 +1,7 @@
 {
+  "gui.blacksmith.assembly.sword": "검",
+  "gui.blacksmith.assembly.short_spear": "단창",
+  "gui.blacksmith.assembly.long_spear": "장창",
   "gui.blacksmith.blueprint.builtin": "기본",
   "gui.blacksmith.blueprint.custom": "사용자 정의",
   "item.blacksmith.forging_billet": "단조용 금속 덩어리",
