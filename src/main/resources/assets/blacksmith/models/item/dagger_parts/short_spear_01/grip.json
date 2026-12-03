@@ -4,7 +4,7 @@
   "model": "blacksmith:models/blueprints/short_spear/grip/short_spear_01.obj",
   "automatic_culling": false,
   "emissive_ambient": false,
-  "shade_quads": false,
+  "shade_quads": true,
   "gui_light": "front",
   "textures": {
     "particle": "minecraft:block/iron_block"

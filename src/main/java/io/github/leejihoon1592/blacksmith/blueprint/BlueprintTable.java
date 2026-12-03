@@ -141,7 +141,7 @@ public final class BlueprintTable {
                         net.minecraft.world.item.component.ItemContainerContents.EMPTY);
                 var style = DaggerStyle.of(parts.copyOne());
                 return ForgingQuality.gradedName(stack,
-                        style == DaggerStyle.CLASSIC ? super.getName(stack) : style.name(""));
+                        style == DaggerStyle.CLASSIC || DaggerStyle.isSpear(style.category()) ? super.getName(stack) : style.name(""));
             }
         };
     }

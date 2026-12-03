@@ -40,6 +40,10 @@ public final class ForgingAnvilRenderer implements BlockEntityRenderer<ForgingAn
     private static final PartDisplay SHORT_SWORD_BLADE = new PartDisplay(0.72F, 0.5F, 0, 3);
     private static final PartDisplay SHORT_SWORD_FITTING = new PartDisplay(0.72F, 0.5F, 0, 2);
 
+    private static final PartDisplay SPEAR_BLADE = new PartDisplay(0.84F, 0.5F, 0.04F, 3);
+    private static final PartDisplay SPEAR_POMMEL = new PartDisplay(0.84F, 0.5F, 0.20F, 4);
+    private static final PartDisplay SPEAR_SHAFT = new PartDisplay(0.84F, 0.5F, 0.042F, 4);
+
     private final ItemRenderer items;
 
     private ForgingAnvilRenderer(ItemRenderer items) {
@@ -75,6 +79,7 @@ public final class ForgingAnvilRenderer implements BlockEntityRenderer<ForgingAn
             }
             PartDisplay part = partDisplay(stack);
             float scale = part == null ? INGOT_SCALE : INGOT_LENGTH * part.ingots / part.length;
+            if (part == SPEAR_POMMEL) scale = 0.34F;
             int partIndex = DaggerStyle.partIndex(stack.getItem());
             if (part == GREAT_SWORD_LARGE_PART) {
                 // Blade length follows the columns; guard span follows the rows.
@@ -83,7 +88,8 @@ public final class ForgingAnvilRenderer implements BlockEntityRenderer<ForgingAn
             }
             double height = part == null ? 15.65 / 16 : 15.04 / 16 + part.halfThickness * scale;
             var cell = ForgingGrid.center(i, height);
-            var point = ForgingAnvilBlock.platePoint(facing, cell.x, cell.z, cell.y);
+            double column = part == SPEAR_SHAFT ? 0.5 : cell.x;
+            var point = ForgingAnvilBlock.platePoint(facing, column, cell.z, cell.y);
             poses.pushPose();
             poses.translate(point.x, point.y, point.z);
             poses.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
@@ -92,7 +98,10 @@ public final class ForgingAnvilRenderer implements BlockEntityRenderer<ForgingAn
             // Extend the displayed span along the five cells while preserving the cross-section.
             float bladeLengthScale = part == GREAT_SWORD_LARGE_PART && partIndex == 0 ? 2.0F : 1.0F;
             float guardSpanScale = part == GREAT_SWORD_LARGE_PART && partIndex == 1 ? 2.0F : 1.0F;
-            poses.scale(scale * guardSpanScale, scale * bladeLengthScale, scale);
+            float lengthScale = part == SPEAR_SHAFT
+                    ? (float) (ForgingAnvilBlock.PLATE_LENGTH * SPEAR_SHAFT.ingots / ForgingGrid.COLUMNS / SPEAR_SHAFT.length)
+                    : scale * bladeLengthScale;
+            poses.scale(scale * guardSpanScale, lengthScale, scale);
             if (part != null) poses.translate(0, 0.5F - part.centerY, 0);
             ForgeHearthRenderer.renderWorkpiece(items, stack, ItemDisplayContext.FIXED, poses, buffers, level, light, overlay);
             poses.popPose();
@@ -127,6 +136,13 @@ public final class ForgingAnvilRenderer implements BlockEntityRenderer<ForgingAn
 
     private static PartDisplay partDisplay(ItemStack stack) {
         int part = DaggerStyle.partIndex(stack.getItem());
+        if (DaggerStyle.isSpear(DaggerStyle.partCategory(stack))) {
+            return switch (part) {
+                case 0 -> SPEAR_BLADE;
+                case 2 -> SPEAR_SHAFT;
+                default -> SPEAR_POMMEL;
+            };
+        }
         if (part >= 0 && DaggerStyle.partCategory(stack).equals("ultra_great_sword")) {
             return switch (part) {
                 case 0 -> ULTRA_GREAT_SWORD_BLADE;

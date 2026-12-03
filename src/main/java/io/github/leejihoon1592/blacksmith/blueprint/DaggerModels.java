@@ -52,7 +52,9 @@ public final class DaggerModels {
             for (String part : DaggerStyle.PART_NAMES) {
                 if (DaggerStyle.isSpear(style.category()) && !spearHasVariant(style, part)) continue;
                 event.register(model("dagger_assembled", style, part));
-                if (style != DaggerStyle.CLASSIC) event.register(model("dagger_parts", style, part));
+                if (style != DaggerStyle.CLASSIC && spearPreviewStyle(style) == style) {
+                    event.register(model("dagger_parts", style, part));
+                }
             }
         }
     }
@@ -72,7 +74,7 @@ public final class DaggerModels {
                 models.computeIfPresent(ModelResourceLocation.inventory(id(item)), (key, base) ->
                         new OverrideModel(base, stack ->
                                 resolvePart(models, stack, false,
-                                        models.getOrDefault(model("dagger_parts", DaggerStyle.of(stack), part), base))));
+                                        models.getOrDefault(model("dagger_parts", spearPreviewStyle(DaggerStyle.of(stack)), part), base))));
             }
         }
         for (String item : List.of("classic_dagger", "short_sword", "long_sword", "great_sword", "ultra_great_sword", "short_spear", "long_spear")) {
@@ -91,7 +93,14 @@ public final class DaggerModels {
                     var piece = resolvePart(models, parts.get(i), true,
                             models.get(model("dagger_assembled", DaggerStyle.of(parts.get(i)), part)));
                     if (piece == null) return base;
-                    pieces.add(shaft ? halfShaft(piece, i == 1) : piece);
+                    if (DaggerStyle.isSpear(item)) {
+                        boolean sourceLong = DaggerStyle.partCategory(parts.get(i)).equals("long_spear");
+                        boolean targetLong = item.equals("long_spear");
+                        if (targetLong || sourceLong || i != 0) {
+                            piece = fitSpearPart(piece, i, sourceLong, targetLong, twoShafts);
+                        }
+                    }
+                    pieces.add(piece);
                 }
                 var bladeStyle = DaggerStyle.of(parts.getFirst());
                 var firstPersonBlade = CustomBlueprints.model(parts.getFirst(), true) == null
@@ -103,17 +112,34 @@ public final class DaggerModels {
         }
     }
 
-    private static BakedModel halfShaft(BakedModel model, boolean upper) {
-        // The full long-spear shaft spans y=-0.045 to y=1.405 in OBJ coordinates.
-        float offset = upper ? 0.7025F : -0.0225F;
-        int tint = upper ? 1 : 2;
+    private static BakedModel fitSpearPart(BakedModel model, int slot, boolean sourceLong,
+                                          boolean targetLong, boolean twoShafts) {
+        float sourceBottom = sourceLong ? -0.045F : 0.245F;
+        float targetBottom = targetLong ? -0.045F : 0.245F;
+        float rearExtension = targetLong ? 0.65F : 0.24F;
+        float frontExtension = targetLong ? 1.20F : 0;
+        float scale = 1;
+        float offset;
+        if (slot == 1 || slot == 2) {
+            float length = targetLong && twoShafts
+                    ? 0.725F + (slot == 1 ? frontExtension : rearExtension)
+                    : (targetLong ? 1.45F : 0.87F) + frontExtension + rearExtension;
+            scale = length / (sourceLong ? 1.45F : 0.87F);
+            float start = slot == 1 ? 0.68F : targetBottom - rearExtension;
+            offset = start - sourceBottom * scale;
+        } else {
+            offset = slot == 0 ? sourceBottom - targetBottom + frontExtension
+                    : targetBottom - sourceBottom - rearExtension;
+        }
+        final float lengthScale = scale;
+        int tint = switch (slot) { case 1 -> 2; case 2 -> 1; default -> -1; };
         var quads = model.getQuads(null, null, RandomSource.create(0)).stream().map(quad -> {
             int[] vertices = quad.getVertices().clone();
             int stride = vertices.length / 4;
             for (int i = 1; i < vertices.length; i += stride) {
-                vertices[i] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i]) * 0.5F + offset);
+                vertices[i] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i]) * lengthScale + offset);
             }
-            return new BakedQuad(vertices, tint, quad.getDirection(), quad.getSprite(), quad.isShade(),
+            return new BakedQuad(vertices, tint < 0 ? quad.getTintIndex() : tint, quad.getDirection(), quad.getSprite(), quad.isShade(),
                     quad.hasAmbientOcclusion());
         }).toList();
         return new BakedModelWrapper<>(model) {
@@ -136,11 +162,16 @@ public final class DaggerModels {
         return custom == null ? fallback : models.getOrDefault(ModelResourceLocation.standalone(custom), fallback);
     }
 
+    private static DaggerStyle spearPreviewStyle(DaggerStyle style) {
+        if (!style.slashingSpearBlade || !style.category().equals("short_spear")) return style;
+        return DaggerStyle.valueOf(style.name().replace("SHORT_SPEAR_", "LONG_SPEAR_"));
+    }
+
     private static boolean spearHasVariant(DaggerStyle style, String part) {
         return switch (part) {
             case "blade" -> true;
             case "grip" -> style.id.endsWith("_01");
-            case "pommel" -> !style.id.endsWith("_05");
+            case "pommel" -> !style.slashingSpearBlade && !style.id.endsWith("_05");
             default -> false;
         };
     }

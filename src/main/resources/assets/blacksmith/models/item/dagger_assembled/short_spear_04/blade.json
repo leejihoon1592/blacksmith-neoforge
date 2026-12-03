@@ -4,7 +4,7 @@
   "model": "blacksmith:models/item/dagger_assembled/short_spear_04/blade.obj",
   "automatic_culling": false,
   "emissive_ambient": false,
-  "shade_quads": false,
+  "shade_quads": true,
   "gui_light": "front",
   "textures": {
     "particle": "minecraft:block/iron_block"

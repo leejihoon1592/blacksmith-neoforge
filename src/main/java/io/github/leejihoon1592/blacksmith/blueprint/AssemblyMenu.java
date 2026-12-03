@@ -29,6 +29,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
     private static final int INVENTORY_START = WEAPON_INPUT + 1 + PARTS;
     private final DataSlot mode = DataSlot.standalone();
     private final DataSlot family = DataSlot.standalone();
+    private final DataSlot recoveredFamily = DataSlot.standalone();
     private final SimpleContainer weaponInput = new SimpleContainer(1);
     private final SimpleContainer recoveredParts = new SimpleContainer(PARTS);
     private boolean disassemblyStarted;
@@ -65,6 +66,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize() { return 1; }
         });
         family.set(SWORD);
+        recoveredFamily.set(SWORD);
         for (int i = 0; i < PARTS; i++) {
             int index = i;
             addSlot(new Slot(recoveredParts, i, PANEL_WIDTH + 17 + i * 42, 78) {
@@ -86,12 +88,13 @@ final class AssemblyMenu extends AbstractContainerMenu {
         }
         addDataSlot(mode);
         addDataSlot(family);
+        addDataSlot(recoveredFamily);
         parts.addListener(this::slotsChanged);
         weaponInput.addListener(container -> {
             if (!disassemblyStarted) {
                 access.execute((level, pos) -> {
                     var contents = storedParts(weaponInput.getItem(0));
-                    if (!contents.isEmpty()) family.set(familyOf(contents.getFirst()));
+                    if (!contents.isEmpty()) recoveredFamily.set(weaponFamily(weaponInput.getItem(0)));
                     for (int i = 0; i < PARTS; i++) {
                         recoveredParts.setItem(i, contents.isEmpty() ? ItemStack.EMPTY : contents.get(i).copy());
                     }
@@ -110,26 +113,6 @@ final class AssemblyMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int id) {
         if (id == ASSEMBLE || id == DISASSEMBLE) {
             mode.set(id);
-            if (isDisassembling()) {
-                if (weaponInput.getItem(0).isEmpty() && !recoveredParts.isEmpty()) {
-                    for (int i = 0; i < PARTS; i++) {
-                        ItemStack recovered = recoveredParts.getItem(i);
-                        if (!recovered.isEmpty()) {
-                            family.set(familyOf(recovered));
-                            break;
-                        }
-                    }
-                }
-                var stored = storedParts(weaponInput.getItem(0));
-                if (!stored.isEmpty()) family.set(familyOf(stored.getFirst()));
-            } else {
-                for (int i = 0; i < PARTS; i++) {
-                    if (!parts.getItem(i).isEmpty()) {
-                        family.set(familyOf(parts.getItem(i)));
-                        break;
-                    }
-                }
-            }
             return true;
         }
         if (id < SWORD || id > LONG_SPEAR || !canSelectFamily()) return false;
@@ -138,7 +121,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
     }
 
     int family() {
-        return family.get();
+        return isDisassembling() ? recoveredFamily.get() : family.get();
     }
 
     boolean canSelectFamily() {
@@ -149,12 +132,15 @@ final class AssemblyMenu extends AbstractContainerMenu {
         return family() != SHORT_SPEAR || index != 1;
     }
 
-    private static int familyOf(ItemStack stack) {
-        return switch (DaggerStyle.partCategory(stack)) {
-            case "short_spear" -> SHORT_SPEAR;
-            case "long_spear" -> LONG_SPEAR;
-            default -> SWORD;
-        };
+    private static int weaponFamily(ItemStack weapon) {
+        if (weapon.is(BlueprintTable.SHORT_SPEAR.get())) return SHORT_SPEAR;
+        if (weapon.is(BlueprintTable.LONG_SPEAR.get())) return LONG_SPEAR;
+        return SWORD;
+    }
+
+    private static String partGroup(ItemStack stack) {
+        String category = DaggerStyle.partCategory(stack);
+        return DaggerStyle.isSpear(category) ? "spear" : category;
     }
 
     @Override
@@ -167,11 +153,11 @@ final class AssemblyMenu extends AbstractContainerMenu {
             ItemStack weapon = weaponInput.getItem(0);
             var components = storedParts(weapon);
             if (components.isEmpty() || components.get(part).isEmpty()) return;
-            String category = DaggerStyle.partCategory(components.getFirst());
-            if (!DaggerStyle.partCategory(carried).equals(category)) return;
+            String category = partGroup(components.getFirst());
+            if (!partGroup(carried).equals(category)) return;
             for (int i = 0; i < components.size(); i++) {
                 if (i != part && !components.get(i).isEmpty()
-                        && !DaggerStyle.partCategory(components.get(i)).equals(category)) return;
+                        && !partGroup(components.get(i)).equals(category)) return;
             }
 
             ItemStack oldPart = components.set(part, carried.copyWithCount(1));
@@ -206,19 +192,19 @@ final class AssemblyMenu extends AbstractContainerMenu {
         var contents = weapon.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         var stored = NonNullList.withSize(PARTS, ItemStack.EMPTY);
         contents.copyInto(stored);
-        String category = DaggerStyle.partCategory(stored.getFirst());
+        String category = partGroup(stored.getFirst());
         for (int i = 0; i < PARTS; i++) {
             ItemStack part = stored.get(i);
-            if (i == 1 && DaggerStyle.isSpear(category) && part.isEmpty()) continue;
+            if (i == 1 && weaponFamily(weapon) != SWORD && part.isEmpty()) continue;
             if (part.getCount() != 1 || !isAssemblyPart(i, part)
-                    || !DaggerStyle.partCategory(part).equals(category)) return List.of();
+                    || !partGroup(part).equals(category)) return List.of();
         }
         return stored;
     }
 
     private boolean isAssemblyPart(int index, ItemStack stack) {
         int partIndex = DaggerStyle.partIndex(stack.getItem());
-        return partIndex == index || (index == 1 && partIndex == 2 && familyOf(stack) == LONG_SPEAR);
+        return partIndex == index || (index == 1 && partIndex == 2 && partGroup(stack).equals("spear"));
     }
 
     ItemStack result() {
@@ -230,11 +216,12 @@ final class AssemblyMenu extends AbstractContainerMenu {
             @Override public boolean isActive() { return !isDisassembling() && showsPart(index); }
             @Override public boolean mayPickup(Player player) { return isActive(); }
             @Override public boolean mayPlace(ItemStack stack) {
-                if (!isActive() || familyOf(stack) != family() || !isAssemblyPart(index, stack)) return false;
+                if (!isActive() || !isAssemblyPart(index, stack)) return false;
+                if (partGroup(stack).equals("spear") != (family() != SWORD)) return false;
                 for (int i = 0; i < PARTS; i++) {
                     ItemStack other = parts.getItem(i);
                     if (i != index && !other.isEmpty()
-                            && !DaggerStyle.partCategory(other).equals(DaggerStyle.partCategory(stack))) return false;
+                            && !partGroup(other).equals(partGroup(stack))) return false;
                 }
                 return true; }
             @Override public int getMaxStackSize() { return 1; }
@@ -243,9 +230,10 @@ final class AssemblyMenu extends AbstractContainerMenu {
 
     @Override
     public void slotsChanged(net.minecraft.world.Container container) {
+        if (container != parts) return;
         access.execute((level, pos) -> {
             if (level.isClientSide) return;
-            String category = DaggerStyle.partCategory(parts.getItem(0));
+            String category = partGroup(parts.getItem(0));
             List<ItemStack> components = new ArrayList<>(PARTS);
             for (int i = 0; i < PARTS; i++) {
                 ItemStack part = parts.getItem(i);
@@ -253,13 +241,18 @@ final class AssemblyMenu extends AbstractContainerMenu {
                     components.add(part);
                     continue;
                 }
-                if (!isAssemblyPart(i, part) || !DaggerStyle.partCategory(part).equals(category)) {
+                if (!isAssemblyPart(i, part) || !partGroup(part).equals(category)) {
                     output.setItem(0, ItemStack.EMPTY);
                     return;
                 }
                 components.add(part);
             }
-            ItemStack result = new ItemStack(DaggerStyle.weaponForPart(components.getFirst()));
+            var weapon = switch (family()) {
+                case SHORT_SPEAR -> BlueprintTable.SHORT_SPEAR.get();
+                case LONG_SPEAR -> BlueprintTable.LONG_SPEAR.get();
+                default -> DaggerStyle.weaponForPart(components.getFirst());
+            };
+            ItemStack result = new ItemStack(weapon);
             applyParts(result, components);
             output.setItem(0, result);
         });

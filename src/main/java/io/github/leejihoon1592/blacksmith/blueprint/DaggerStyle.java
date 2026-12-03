@@ -84,14 +84,30 @@ public enum DaggerStyle {
     LONG_SPEAR_02(72, "long_spear_02"),
     LONG_SPEAR_03(73, "long_spear_03"),
     LONG_SPEAR_04(74, "long_spear_04"),
-    LONG_SPEAR_05(75, "long_spear_05");
+    LONG_SPEAR_05(75, "long_spear_05"),
+    LONG_SPEAR_GUANDAO(76, "long_spear_guandao", true),
+    LONG_SPEAR_YANYUEDAO(77, "long_spear_yanyuedao", true),
+    LONG_SPEAR_PODAO(78, "long_spear_podao", true),
+    LONG_SPEAR_MIAODAO(79, "long_spear_miaodao", true),
+    LONG_SPEAR_GLAIVE(80, "long_spear_glaive", true),
+    SHORT_SPEAR_GUANDAO(81, "short_spear_guandao", true),
+    SHORT_SPEAR_YANYUEDAO(82, "short_spear_yanyuedao", true),
+    SHORT_SPEAR_PODAO(83, "short_spear_podao", true),
+    SHORT_SPEAR_MIAODAO(84, "short_spear_miaodao", true),
+    SHORT_SPEAR_GLAIVE(85, "short_spear_glaive", true);
 
     static final List<String> PART_NAMES = List.of("blade", "guard", "grip", "pommel");
     private static final DaggerStyle[] STYLES = values();
     final String id;
     private final int modelData;
+    final boolean slashingSpearBlade;
 
     DaggerStyle(int modelData, String id) {
+        this(modelData, id, false);
+    }
+
+    DaggerStyle(int modelData, String id, boolean slashingSpearBlade) {
+        this.slashingSpearBlade = slashingSpearBlade;
         this.modelData = modelData;
         this.id = id;
     }
@@ -104,6 +120,20 @@ public enum DaggerStyle {
     static List<Item> shortSwordParts() {
         return List.of(BlueprintTable.SHORT_SWORD_BLADE.get(), BlueprintTable.SHORT_SWORD_GUARD.get(),
                 BlueprintTable.SHORT_SWORD_GRIP.get(), BlueprintTable.SHORT_SWORD_POMMEL.get());
+    }
+
+    public static boolean hasSlashingSpearBlade(ItemStack weapon) {
+        if (!weapon.is(BlueprintTable.SHORT_SPEAR.get()) && !weapon.is(BlueprintTable.LONG_SPEAR.get())) {
+            return false;
+        }
+        var contents = weapon.getOrDefault(DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.EMPTY);
+        return contents.stream().findFirst().map(blade -> of(blade).slashingSpearBlade).orElse(false);
+    }
+
+    public static int spearReach(ItemStack weapon) {
+        if (weapon.is(BlueprintTable.SHORT_SPEAR.get())) return 3;
+        return weapon.is(BlueprintTable.LONG_SPEAR.get()) ? 5 : 0;
     }
 
     static boolean isSpear(String category) {

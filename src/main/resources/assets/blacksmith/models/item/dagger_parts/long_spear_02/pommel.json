@@ -4,7 +4,7 @@
   "model": "blacksmith:models/blueprints/long_spear/pommel/long_spear_02.obj",
   "automatic_culling": false,
   "emissive_ambient": false,
-  "shade_quads": false,
+  "shade_quads": true,
   "gui_light": "front",
   "textures": {
     "particle": "minecraft:block/iron_block"
@@ -12,9 +12,9 @@
   "display": {
     "gui": {
       "rotation": [
-        10,
-        -18,
-        -25
+        8,
+        -10,
+        -18
       ],
       "scale": [
         1,

@@ -27,8 +27,10 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     private EditBox search;
     private List<String> visibleEntries = List.of();
     private String source;
+    private String family;
     private String category;
     private String part;
+    private String attackType;
     private BlueprintModels.Entry selected;
     private int offset;
 
@@ -53,7 +55,7 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         search.setHint(label("search"));
         search.setValue(previousSearch);
         back = button(label("back"), 8, 40, 47, 18, this::goBack);
-        root = button(label("root"), 58, 40, 54, 18, () -> { source = null; navigate(null, null); });
+        root = button(label("root"), 58, 40, 54, 18, () -> { source = null; family = null; navigate(null, null); });
         for (int i = 0; i < ROWS; i++) {
             final int row = i;
             options[i] = button(Component.empty(), 8, 62 + i * 15, 88, 14,
@@ -76,6 +78,7 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     private void navigate(String nextCategory, String nextPart) {
         category = nextCategory;
         part = nextPart;
+        attackType = null;
         selected = null;
         offset = 0;
         search.setValue("");
@@ -83,16 +86,35 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     }
 
     private void goBack() {
-        if (category == null) source = null;
-        navigate(part == null ? null : category, null);
+        if (attackType != null) {
+            navigate(category, part);
+            return;
+        }
+        if (part != null) {
+            navigate(category, null);
+            return;
+        }
+        if (category == null) {
+            if (family == null) source = null;
+            else family = null;
+        }
+        navigate(null, null);
     }
 
     private void choose(String id) {
         if (source == null) {
             source = id;
             navigate(null, null);
+        } else if (family == null) {
+            family = id;
+            navigate(null, null);
         } else if (category == null) navigate(id, null);
         else if (part == null) navigate(category, id);
+        else if (choosingAttackType()) {
+            attackType = id;
+            offset = 0;
+            search.setValue("");
+        }
         else selected = BlueprintModels.entries().stream().filter(this::inFolder)
                 .filter(entry -> entry.variant().equals(id)).findFirst().orElse(null);
         refresh();
@@ -100,8 +122,23 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
 
     private boolean inFolder(BlueprintModels.Entry entry) {
         return ("custom".equals(source) == CustomBlueprints.isCustom(entry.variant()))
+                && (family == null || family.equals(familyOf(entry)))
                 && (category == null || category.equals(entry.category()))
-                && (part == null || part.equals(entry.part()));
+                && (part == null || part.equals(entry.part()))
+                && (attackType == null || attackType.equals(attackTypeOf(entry)));
+    }
+
+    private boolean choosingAttackType() {
+        return attackType == null && "blade".equals(part) && DaggerStyle.isSpear(category);
+    }
+
+    private static String attackTypeOf(BlueprintModels.Entry entry) {
+        var style = DaggerStyle.forBlueprint(entry.model().id().toString());
+        return style != null && style.slashingSpearBlade ? "slash" : "thrust";
+    }
+
+    private static String familyOf(BlueprintModels.Entry entry) {
+        return DaggerStyle.isSpear(entry.category()) ? "spear" : "sword";
     }
 
     private void scroll(int direction) {
@@ -112,11 +149,15 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     private void refresh() {
         String query = search.getValue().strip().toLowerCase(Locale.ROOT);
         visibleEntries = source == null ? List.of("builtin", "custom")
+                : choosingAttackType() ? List.of("slash", "thrust")
                 : BlueprintModels.entries().stream().filter(this::inFolder)
-                .map(entry -> category == null ? entry.category() : part == null ? entry.part() : entry.variant())
+                .map(this::folderEntryId)
                 .distinct()
                 .filter(id -> id.contains(query) || optionName(id).getString().toLowerCase(Locale.ROOT).contains(query))
                 .toList();
+        if (source != null && (family == null || family.equals("spear") && category == null)) {
+            visibleEntries = visibleEntries.stream().sorted(java.util.Comparator.reverseOrder()).toList();
+        }
         offset = Math.min(offset, Math.max(0, visibleEntries.size() - ROWS));
         for (int i = 0; i < ROWS; i++) {
             boolean present = offset + i < visibleEntries.size();
@@ -137,15 +178,25 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         down.active = offset + ROWS < visibleEntries.size();
     }
 
+    private String folderEntryId(BlueprintModels.Entry entry) {
+        if (family == null) return familyOf(entry);
+        if (category == null) return entry.category();
+        if (part == null) return entry.part();
+        return entry.variant();
+    }
+
     private Component optionName(String id) {
         if (source == null) return label(id);
-        if (category == null) return name("category", id);
+        if (family == null) return label("family." + id);
+        if (category == null) return categoryName(id);
         if (part == null) return PartBlueprintItem.partName(category, id);
+        if (choosingAttackType()) return label("attack." + id);
         return PartBlueprintItem.variantName(category, part, id);
     }
 
-    private static Component name(String kind, String id) {
-        return PartBlueprintItem.name(kind, id);
+    private static Component categoryName(String id) {
+        return DaggerStyle.isSpear(id) ? Component.translatable("gui.blacksmith.assembly." + id)
+                : PartBlueprintItem.name("category", id);
     }
 
     private static Component label(String id) {
@@ -174,8 +225,10 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
                 CustomBlueprints.apply(preview, id);
                 var pose = graphics.pose();
                 pose.pushPose();
-                pose.translate(x + 147, y + 35, 0);
-                pose.scale(4, 4, 1);
+                boolean spear = DaggerStyle.isSpear(selected.category());
+                pose.translate(x + (spear ? 139 : 147), y + (spear ? 27 : 35), 0);
+                float zoom = spear ? 5 : 4;
+                pose.scale(zoom, zoom, 1);
                 graphics.renderItem(preview, 0, 0);
                 pose.popPose();
             }
@@ -187,7 +240,8 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
-        Component path = category == null ? label("root") : name("category", category);
+        Component path = category != null ? categoryName(category)
+                : family != null ? label("family." + family) : label("root");
         if (part != null) path = path.copy().append(" › ").append(PartBlueprintItem.partName(category, part));
         graphics.drawString(font, path, 120, 10, 0x403022, false);
         graphics.drawString(font, label("paper"), 245, 15, 0x403022, false);

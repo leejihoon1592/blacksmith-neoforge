@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","loader":"neoforge:obj","model":"blacksmith:models/item/dagger_assembled/short_spear_podao/blade.obj","automatic_culling":false,"shade_quads":true,"gui_light":"front","textures":{"particle":"minecraft:block/iron_block"}}

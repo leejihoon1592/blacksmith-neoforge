@@ -343,7 +343,11 @@ final class ForgingAnvilBlock extends HorizontalDirectionalBlock implements Enti
             if (!anvil.workpieces.getItem(slot).isEmpty()) anvil.workpieces.setItem(slot, ItemStack.EMPTY);
         }
         int resultSlot = outputSlot;
-        if (DaggerStyle.partCategory(result).equals("great_sword")) {
+        String category = DaggerStyle.partCategory(result);
+        if (DaggerStyle.isSpear(category) && DaggerStyle.partIndex(result.getItem()) == 2) {
+            resultSlot = outputSlot / ForgingGrid.COLUMNS * ForgingGrid.COLUMNS + ForgingGrid.COLUMNS / 2;
+        }
+        if (category.equals("great_sword")) {
             int partIndex = DaggerStyle.partIndex(result.getItem());
             if (partIndex == 0) {
                 resultSlot = outputSlot / ForgingGrid.COLUMNS * ForgingGrid.COLUMNS + ForgingGrid.COLUMNS / 2;

@@ -22,7 +22,9 @@ public final class DaggerStats {
                                  double criticalChance, double criticalMultiplier, double damageBonus,
                                  boolean fixedCriticalChance) {}
 
-    private static WeaponFormula formula(ItemStack blade) {
+    private static WeaponFormula formula(ItemStack weapon, ItemStack blade) {
+        if (weapon.is(BlueprintTable.SHORT_SPEAR.get())) return new WeaponFormula(5, 1.35, 7, -0.04, 1.5, 0.10, false);
+        if (weapon.is(BlueprintTable.LONG_SPEAR.get())) return new WeaponFormula(10, 1.0, 7, -0.05, 1.5, 0, false);
         return switch (DaggerStyle.partCategory(blade)) {
             case "short_sword" -> new WeaponFormula(3, 2, 3, 0.30, 1.5, 0.20, false);
             case "long_sword" -> new WeaponFormula(3, 1.6, 5, 0.15, 1.5, 0, false);
@@ -34,7 +36,8 @@ public final class DaggerStats {
     }
 
     static void apply(ItemStack result, List<ItemStack> parts, int grade) {
-        var formula = formula(parts.getFirst());
+        var formula = formula(result, parts.getFirst());
+        boolean spear = DaggerStyle.isSpear(DaggerStyle.partCategory(parts.getFirst()));
         double attack = formula.attack;
         double weight = 0;
         double fittingHardness = 0;
@@ -63,10 +66,13 @@ public final class DaggerStats {
         }
         double delta = weight - (bladeIngots + fittingIngots) * 1.2;
         double speed = Math.clamp(formula.speed - delta * 0.07, 0.3, 2.8);
-        double criticalStrength = (formula.criticalBladeIngots * bladeHardness
-                + 2 * fittingHardness / fittingIngots) * 0.1;
-        double criticalDelta = formula.criticalBladeIngots * bladeWeight
-                + 2 * fittingWeight / fittingIngots - (formula.criticalBladeIngots + 2) * 1.2;
+        int criticalBladeIngots = spear ? bladeIngots : formula.criticalBladeIngots;
+        int criticalFittingIngots = spear ? fittingIngots : 2;
+        double criticalStrength = (criticalBladeIngots * bladeHardness
+                + criticalFittingIngots * fittingHardness / fittingIngots) * 0.1;
+        double criticalDelta = criticalBladeIngots * bladeWeight
+                + criticalFittingIngots * fittingWeight / fittingIngots
+                - (criticalBladeIngots + criticalFittingIngots) * 1.2;
         double criticalChance = formula.criticalChance + (formula.fixedCriticalChance ? 0
                 : Math.min(0.6, criticalStrength * 0.0045 - criticalDelta * 0.025));
         double criticalMultiplier = formula.criticalMultiplier + criticalStrength * 0.005 - criticalDelta * 0.01;
@@ -88,7 +94,7 @@ public final class DaggerStats {
         double totalWeight = weight;
         CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> {
             tag.putInt("ForgingStatPercent", qualityPercent);
-            tag.putInt("WeaponFormulaVersion", 1);
+            tag.putInt("WeaponFormulaVersion", spear ? 2 : 1);
             tag.putDouble("WeaponWeight", totalWeight);
             tag.putDouble("CriticalChance", Math.clamp(criticalChance, 0, 1));
             tag.putDouble("CriticalMultiplier", criticalMultiplier * quality);
@@ -98,11 +104,15 @@ public final class DaggerStats {
 
     static void updateLegacyStats(ItemStack stack) {
         var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if (data.getInt("WeaponFormulaVersion") >= 1 || !data.contains("ForgingGrade")) return;
+        boolean spear = stack.is(BlueprintTable.SHORT_SPEAR.get()) || stack.is(BlueprintTable.LONG_SPEAR.get());
+        if (data.getInt("WeaponFormulaVersion") >= (spear ? 2 : 1) || !data.contains("ForgingGrade")) return;
         var contents = stack.getOrDefault(DataComponents.CONTAINER,
                 net.minecraft.world.item.component.ItemContainerContents.EMPTY);
         var parts = contents.stream().toList();
-        if (parts.size() == DaggerStyle.PART_NAMES.size()) apply(stack, parts, data.getInt("ForgingGrade"));
+        if (parts.size() == DaggerStyle.PART_NAMES.size()
+                && !parts.getFirst().isEmpty() && parts.stream().skip(1).anyMatch(part -> !part.isEmpty())) {
+            apply(stack, parts, data.getInt("ForgingGrade"));
+        }
     }
 
     public static List<Component> displayLines(ItemStack stack, boolean includeNativeStats) {
