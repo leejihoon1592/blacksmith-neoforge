@@ -332,6 +332,7 @@ final class ForgingAnvilBlock extends HorizontalDirectionalBlock implements Enti
         int grade = ForgingQuality.grade(difficulty, points, progress.legacy());
         var result = new ItemStack(part);
         DaggerStyle.forBlueprint(model(blueprint)).apply(result);
+        CustomBlueprints.apply(result, model(blueprint));
         ForgedBladeItem.setMaterial(result, material);
         CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> {
             tag.putInt("ForgingGrade", grade);

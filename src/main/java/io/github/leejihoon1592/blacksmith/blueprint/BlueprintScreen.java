@@ -26,6 +26,7 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     private Button confirm;
     private EditBox search;
     private List<String> visibleEntries = List.of();
+    private String source;
     private String category;
     private String part;
     private BlueprintModels.Entry selected;
@@ -51,8 +52,8 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         search = addRenderableWidget(new EditBox(font, leftPos + 8, topPos + 20, 104, 16, label("search")));
         search.setHint(label("search"));
         search.setValue(previousSearch);
-        back = button(label("back"), 8, 40, 47, 18, () -> navigate(part == null ? null : category, null));
-        root = button(label("root"), 58, 40, 54, 18, () -> navigate(null, null));
+        back = button(label("back"), 8, 40, 47, 18, this::goBack);
+        root = button(label("root"), 58, 40, 54, 18, () -> { source = null; navigate(null, null); });
         for (int i = 0; i < ROWS; i++) {
             final int row = i;
             options[i] = button(Component.empty(), 8, 62 + i * 15, 88, 14,
@@ -81,8 +82,16 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         refresh();
     }
 
+    private void goBack() {
+        if (category == null) source = null;
+        navigate(part == null ? null : category, null);
+    }
+
     private void choose(String id) {
-        if (category == null) navigate(id, null);
+        if (source == null) {
+            source = id;
+            navigate(null, null);
+        } else if (category == null) navigate(id, null);
         else if (part == null) navigate(category, id);
         else selected = BlueprintModels.entries().stream().filter(this::inFolder)
                 .filter(entry -> entry.variant().equals(id)).findFirst().orElse(null);
@@ -90,7 +99,8 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     }
 
     private boolean inFolder(BlueprintModels.Entry entry) {
-        return (category == null || category.equals(entry.category()))
+        return ("custom".equals(source) == CustomBlueprints.isCustom(entry.variant()))
+                && (category == null || category.equals(entry.category()))
                 && (part == null || part.equals(entry.part()));
     }
 
@@ -101,7 +111,8 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
 
     private void refresh() {
         String query = search.getValue().strip().toLowerCase(Locale.ROOT);
-        visibleEntries = BlueprintModels.entries().stream().filter(this::inFolder)
+        visibleEntries = source == null ? List.of("builtin", "custom")
+                : BlueprintModels.entries().stream().filter(this::inFolder)
                 .map(entry -> category == null ? entry.category() : part == null ? entry.part() : entry.variant())
                 .distinct()
                 .filter(id -> id.contains(query) || optionName(id).getString().toLowerCase(Locale.ROOT).contains(query))
@@ -120,14 +131,17 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
                 options[i].setMessage(Component.literal(font.plainSubstrByWidth(name.getString(), 82)));
             }
         }
-        back.active = category != null;
-        root.active = category != null;
+        back.active = source != null;
+        root.active = source != null;
         up.active = offset > 0;
         down.active = offset + ROWS < visibleEntries.size();
     }
 
     private Component optionName(String id) {
-        return name(category == null ? "category" : part == null ? "part" : "variant", id);
+        if (source == null) return label(id);
+        if (category == null) return name("category", id);
+        if (part == null) return PartBlueprintItem.partName(category, id);
+        return PartBlueprintItem.variantName(category, part, id);
     }
 
     private static Component name(String kind, String id) {
@@ -150,7 +164,22 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
             graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xff554634);
             graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xff97876b);
         }
-        if (selected != null && minecraft.getResourceManager().getResource(selected.previewTexture()).isPresent()) {
+        if (selected != null && (CustomBlueprints.isCustom(selected.variant()) || DaggerStyle.isSpear(selected.category()))) {
+            String id = selected.model().id().toString();
+            var item = DaggerStyle.forgedPart(id);
+            if (item != null) {
+                var preview = new net.minecraft.world.item.ItemStack(item);
+                var style = DaggerStyle.forBlueprint(id);
+                if (style != null) style.apply(preview);
+                CustomBlueprints.apply(preview, id);
+                var pose = graphics.pose();
+                pose.pushPose();
+                pose.translate(x + 147, y + 35, 0);
+                pose.scale(4, 4, 1);
+                graphics.renderItem(preview, 0, 0);
+                pose.popPose();
+            }
+        } else if (selected != null && minecraft.getResourceManager().getResource(selected.previewTexture()).isPresent()) {
             graphics.blit(selected.previewTexture(), x + 139, y + 26, 80, 80, 0, 0, 128, 128, 128, 128);
         }
     }
@@ -159,7 +188,7 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
         Component path = category == null ? label("root") : name("category", category);
-        if (part != null) path = path.copy().append(" › ").append(name("part", part));
+        if (part != null) path = path.copy().append(" › ").append(PartBlueprintItem.partName(category, part));
         graphics.drawString(font, path, 120, 10, 0x403022, false);
         graphics.drawString(font, label("paper"), 245, 15, 0x403022, false);
         graphics.drawString(font, label("pen"), 275, 15, 0x403022, false);

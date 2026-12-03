@@ -37,16 +37,25 @@ final class PartBlueprintItem extends Item {
         if (!data.contains("Model")) return super.getName(stack);
         return Component.translatable("item.blacksmith.part_blueprint.named",
                 name("category", data.getString("Category")),
-                name("part", data.getString("Part")),
-                name("variant", data.getString("Variant")));
+                partName(data.getString("Category"), data.getString("Part")),
+                variantName(data.getString("Category"), data.getString("Part"), data.getString("Variant")));
     }
 
     static Component workpieceName(ItemStack blueprint) {
         var data = blueprint.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         return Component.translatable("gui.blacksmith.forging.workpiece",
                 name("category", data.getString("Category")),
-                name("part", data.getString("Part")),
-                name("variant", data.getString("Variant")));
+                partName(data.getString("Category"), data.getString("Part")),
+                variantName(data.getString("Category"), data.getString("Part"), data.getString("Variant")));
+    }
+
+    static Component partName(String category, String part) {
+        return name("part", DaggerStyle.isSpear(category) ? category + "." + part : part);
+    }
+
+    static Component variantName(String category, String part, String variant) {
+        if (CustomBlueprints.isCustom(variant)) return Component.literal(variant.substring("custom_".length()));
+        return name("variant", DaggerStyle.isSpear(category) ? category + "." + part + "." + variant : variant);
     }
 
     static Component name(String kind, String id) {

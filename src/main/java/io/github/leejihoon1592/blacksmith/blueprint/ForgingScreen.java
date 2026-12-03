@@ -48,20 +48,24 @@ public final class ForgingScreen extends AbstractContainerScreen<ForgingMenu> {
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tint) -> tint == 0 ? 0xff000000 | ForgedBladeItem.color(stack) : -1,
-                BlueprintTable.FORGED_BLADE.get(), BlueprintTable.SHORT_SWORD_BLADE.get(), BlueprintTable.LONG_SWORD_BLADE.get(), BlueprintTable.GREAT_SWORD_BLADE.get(), BlueprintTable.ULTRA_GREAT_SWORD_BLADE.get(), BlueprintTable.FORGING_BILLET.get());
+                BlueprintTable.FORGED_BLADE.get(), BlueprintTable.SHORT_SWORD_BLADE.get(), BlueprintTable.LONG_SWORD_BLADE.get(), BlueprintTable.GREAT_SWORD_BLADE.get(), BlueprintTable.ULTRA_GREAT_SWORD_BLADE.get(), BlueprintTable.FORGING_BILLET.get(),
+                BlueprintTable.SHORT_SPEAR_BLADE.get(), BlueprintTable.LONG_SPEAR_BLADE.get());
         event.register((stack, tint) -> tint == 0 ? gripColor(stack) : -1,
                 BlueprintTable.DAGGER_GRIP.get(), BlueprintTable.DAGGER_GUARD.get(), BlueprintTable.DAGGER_POMMEL.get(),
                 BlueprintTable.SHORT_SWORD_GRIP.get(), BlueprintTable.SHORT_SWORD_GUARD.get(), BlueprintTable.SHORT_SWORD_POMMEL.get(),
                 BlueprintTable.LONG_SWORD_GRIP.get(), BlueprintTable.LONG_SWORD_GUARD.get(), BlueprintTable.LONG_SWORD_POMMEL.get(),
                 BlueprintTable.GREAT_SWORD_GRIP.get(), BlueprintTable.GREAT_SWORD_GUARD.get(), BlueprintTable.GREAT_SWORD_POMMEL.get(),
-                BlueprintTable.ULTRA_GREAT_SWORD_GRIP.get(), BlueprintTable.ULTRA_GREAT_SWORD_GUARD.get(), BlueprintTable.ULTRA_GREAT_SWORD_POMMEL.get());
+                BlueprintTable.ULTRA_GREAT_SWORD_GRIP.get(), BlueprintTable.ULTRA_GREAT_SWORD_GUARD.get(), BlueprintTable.ULTRA_GREAT_SWORD_POMMEL.get(),
+                BlueprintTable.SHORT_SPEAR_GRIP.get(), BlueprintTable.SHORT_SPEAR_POMMEL.get(),
+                BlueprintTable.LONG_SPEAR_GRIP.get(), BlueprintTable.LONG_SPEAR_POMMEL.get());
         event.register((stack, tint) -> {
             var parts = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
             if (tint == 0) return 0xff000000 | ForgedBladeItem.color(parts.copyOne());
             int index = switch (tint) { case 1 -> 2; case 2 -> 1; case 3 -> 3; default -> -1; };
             if (index >= 0) return parts.stream().skip(index).findFirst().map(ForgingScreen::gripColor).orElse(-1);
             return -1;
-        }, BlueprintTable.CLASSIC_DAGGER.get(), BlueprintTable.SHORT_SWORD.get(), BlueprintTable.LONG_SWORD.get(), BlueprintTable.GREAT_SWORD.get(), BlueprintTable.ULTRA_GREAT_SWORD.get());
+        }, BlueprintTable.CLASSIC_DAGGER.get(), BlueprintTable.SHORT_SWORD.get(), BlueprintTable.LONG_SWORD.get(), BlueprintTable.GREAT_SWORD.get(), BlueprintTable.ULTRA_GREAT_SWORD.get(),
+                BlueprintTable.SHORT_SPEAR.get(), BlueprintTable.LONG_SPEAR.get());
         event.register((stack, tint) -> tint == 0 ? 0xff000000 | ForgingToolRecipe.color(stack) : -1,
                 BlueprintTable.TONGS.get(), BlueprintTable.HAMMER.get());
         event.register((stack, tint) -> {

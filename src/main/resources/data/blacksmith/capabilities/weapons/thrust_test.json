@@ -1,0 +1,9 @@
+{
+  "type": "blacksmith:thrust_test",
+  "attributes": {
+    "common": {
+      "impact": 1,
+      "max_strikes": 1
+    }
+  }
+}

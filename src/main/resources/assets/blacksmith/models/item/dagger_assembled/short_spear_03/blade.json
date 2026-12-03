@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "blacksmith:models/item/dagger_assembled/short_spear_03/blade.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "shade_quads": false,
+  "gui_light": "front",
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  }
+}

@@ -117,7 +117,8 @@ final class AssemblyMenu extends AbstractContainerMenu {
             String category = DaggerStyle.partCategory(components.getFirst());
             if (!DaggerStyle.partCategory(carried).equals(category)) return;
             for (int i = 0; i < components.size(); i++) {
-                if (i != part && !DaggerStyle.partCategory(components.get(i)).equals(category)) return;
+                if (i != part && !components.get(i).isEmpty()
+                        && !DaggerStyle.partCategory(components.get(i)).equals(category)) return;
             }
 
             ItemStack oldPart = components.set(part, carried.copyWithCount(1));
@@ -141,7 +142,8 @@ final class AssemblyMenu extends AbstractContainerMenu {
 
     private static void applyParts(ItemStack weapon, List<ItemStack> components) {
         weapon.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(components));
-        int grade = components.stream().mapToInt(ForgingQuality::storedGrade).sum() / components.size();
+        int grade = (int) components.stream().filter(part -> !part.isEmpty())
+                .mapToInt(ForgingQuality::storedGrade).average().orElse(0);
         DaggerStats.apply(weapon, components, grade);
         CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> tag.putInt("ForgingGrade", grade));
     }
@@ -151,9 +153,12 @@ final class AssemblyMenu extends AbstractContainerMenu {
         var contents = weapon.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         var stored = NonNullList.withSize(PARTS, ItemStack.EMPTY);
         contents.copyInto(stored);
+        String category = DaggerStyle.partCategory(stored.getFirst());
         for (int i = 0; i < PARTS; i++) {
             ItemStack part = stored.get(i);
-            if (part.isEmpty() || part.getCount() != 1 || !isAssemblyPart(i, part)) return List.of();
+            if (i == 1 && DaggerStyle.isSpear(category) && part.isEmpty()) continue;
+            if (part.getCount() != 1 || !isAssemblyPart(i, part)
+                    || !DaggerStyle.partCategory(part).equals(category)) return List.of();
         }
         return stored;
     }
@@ -189,6 +194,10 @@ final class AssemblyMenu extends AbstractContainerMenu {
             List<ItemStack> components = new ArrayList<>(PARTS);
             for (int i = 0; i < PARTS; i++) {
                 ItemStack part = parts.getItem(i);
+                if (i == 1 && DaggerStyle.isSpear(category) && part.isEmpty()) {
+                    components.add(part);
+                    continue;
+                }
                 if (!isAssemblyPart(i, part) || !DaggerStyle.partCategory(part).equals(category)) {
                     output.setItem(0, ItemStack.EMPTY);
                     return;

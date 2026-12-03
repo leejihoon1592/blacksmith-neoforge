@@ -9,6 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
+import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
 
@@ -36,7 +37,27 @@ public final class BlueprintModels {
                 .filter(java.util.Objects::nonNull)
                 .sorted(Comparator.comparing(Entry::category).thenComparing(Entry::part).thenComparing(Entry::variant))
                 .toList();
-        for (Entry entry : discovered) event.register(entry.model());
+        for (Entry entry : discovered) {
+            event.register(entry.model());
+            if (CustomBlueprints.isCustom(entry.variant())) {
+                var id = entry.model().id();
+                event.register(ModelResourceLocation.standalone(
+                        id.withPath("item/custom_assembled/" + id.getPath().substring("blueprints/".length()))));
+            }
+        }
+        var duplicatePreviews = resources.getResource(ResourceLocation.fromNamespaceAndPath(
+                BlacksmithMod.MODID, "blueprints/duplicate_previews.txt"));
+        if (duplicatePreviews.isPresent()) {
+            try (var reader = duplicatePreviews.get().openAsReader()) {
+                var hidden = new java.util.HashSet<>(reader.lines().toList());
+                entries = discovered.stream()
+                        .filter(entry -> !hidden.contains(entry.category() + "/" + entry.part() + "/" + entry.variant()))
+                        .toList();
+                return;
+            } catch (IOException | java.io.UncheckedIOException e) {
+                com.mojang.logging.LogUtils.getLogger().warn("Could not read duplicate blueprint previews", e);
+            }
+        }
         entries = discovered;
     }
 

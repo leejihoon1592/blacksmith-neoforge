@@ -17,27 +17,59 @@ public final class DaggerStats {
     private static final double DAMAGE_BONUS = 0.35;
     private DaggerStats() {}
 
-    // Weapon workbook, Sheet2, Dagger rows 3, 5 and 25.
+    // Sheet2 uses separate ingot counts for damage/speed and critical stats.
+    private record WeaponFormula(double attack, double speed, int criticalBladeIngots,
+                                 double criticalChance, double criticalMultiplier, double damageBonus,
+                                 boolean fixedCriticalChance) {}
+
+    private static WeaponFormula formula(ItemStack blade) {
+        return switch (DaggerStyle.partCategory(blade)) {
+            case "short_sword" -> new WeaponFormula(3, 2, 3, 0.30, 1.5, 0.20, false);
+            case "long_sword" -> new WeaponFormula(3, 1.6, 5, 0.15, 1.5, 0, false);
+            case "great_sword" -> new WeaponFormula(10, 1.23, 6, 0.05, 2, 0, false);
+            // AB8 = AA8 + AN9 in the workbook.
+            case "ultra_great_sword" -> new WeaponFormula(12, 0.9, 8, 0.05, 2.5, 0, true);
+            default -> new WeaponFormula(2, 2.3, 2, 0.45, 1.5, DAMAGE_BONUS, false);
+        };
+    }
+
     static void apply(ItemStack result, List<ItemStack> parts, int grade) {
-        double attack = 2;
-        double criticalStrength = 0;
+        var formula = formula(parts.getFirst());
+        double attack = formula.attack;
         double weight = 0;
-        int ingots = 0;
+        double fittingHardness = 0;
+        double fittingWeight = 0;
+        double bladeHardness = 0;
+        double bladeWeight = 0;
+        int bladeIngots = DaggerStyle.ingotCount(parts.getFirst(), 0);
+        int fittingIngots = 0;
         for (int slot = 0; slot < parts.size(); slot++) {
+            if (parts.get(slot).isEmpty()) continue;
             int count = DaggerStyle.ingotCount(parts.get(slot), slot);
             var material = ForgedBladeItem.material(parts.get(slot));
             double polish = material.contains("Polish") ? material.getDouble("Polish") : 5;
             double hardness = material.contains("Hardness") ? material.getDouble("Hardness") : 5;
-            int ingotWeight = material.contains("Weight") ? material.getInt("Weight") : 12;
+            double ingotWeight = (material.contains("Weight") ? material.getInt("Weight") : 12) * 0.1;
             attack += count * (polish * 0.06 + hardness * 0.04);
-            criticalStrength += count * hardness * 0.1;
-            weight += count * ingotWeight * 0.1;
-            ingots += count;
+            weight += count * ingotWeight;
+            if (slot == 0) {
+                bladeHardness = hardness;
+                bladeWeight = ingotWeight;
+            } else {
+                fittingIngots += count;
+                fittingHardness += count * hardness;
+                fittingWeight += count * ingotWeight;
+            }
         }
-        double delta = weight - ingots * 1.2;
-        double speed = Math.clamp(2.3 - delta * 0.07, 0.3, 2.8);
-        double criticalChance = 0.25 + Math.min(0.6, criticalStrength * 0.0045 - delta * 0.025) + 0.2;
-        double criticalMultiplier = 1.5 + criticalStrength * 0.005 - delta * 0.01;
+        double delta = weight - (bladeIngots + fittingIngots) * 1.2;
+        double speed = Math.clamp(formula.speed - delta * 0.07, 0.3, 2.8);
+        double criticalStrength = (formula.criticalBladeIngots * bladeHardness
+                + 2 * fittingHardness / fittingIngots) * 0.1;
+        double criticalDelta = formula.criticalBladeIngots * bladeWeight
+                + 2 * fittingWeight / fittingIngots - (formula.criticalBladeIngots + 2) * 1.2;
+        double criticalChance = formula.criticalChance + (formula.fixedCriticalChance ? 0
+                : Math.min(0.6, criticalStrength * 0.0045 - criticalDelta * 0.025));
+        double criticalMultiplier = formula.criticalMultiplier + criticalStrength * 0.005 - criticalDelta * 0.01;
 
         int qualityPercent = ForgingQuality.statPercent(grade);
         double quality = qualityPercent / 100.0;
@@ -56,33 +88,21 @@ public final class DaggerStats {
         double totalWeight = weight;
         CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> {
             tag.putInt("ForgingStatPercent", qualityPercent);
-            tag.putBoolean("BaseAttackSpeed", true);
+            tag.putInt("WeaponFormulaVersion", 1);
             tag.putDouble("WeaponWeight", totalWeight);
             tag.putDouble("CriticalChance", Math.clamp(criticalChance, 0, 1));
             tag.putDouble("CriticalMultiplier", criticalMultiplier * quality);
-            tag.putDouble("DamageBonus", DAMAGE_BONUS);
+            tag.putDouble("DamageBonus", formula.damageBonus);
         });
     }
 
-    static void updateLegacyAttackSpeed(ItemStack stack) {
+    static void updateLegacyStats(ItemStack stack) {
         var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        int qualityPercent = data.getInt("ForgingStatPercent");
-        if (qualityPercent <= 0 || data.getBoolean("BaseAttackSpeed") || !data.contains("CriticalChance")) return;
-
-        var oldAttributes = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        var attributes = ItemAttributeModifiers.builder();
-        for (var entry : oldAttributes.modifiers()) {
-            var modifier = entry.modifier();
-            if (entry.attribute().equals(Attributes.ATTACK_SPEED)
-                    && modifier.id().equals(net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID)
-                    && modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
-                double baseSpeed = (modifier.amount() + 4) * 100 / qualityPercent;
-                modifier = new AttributeModifier(modifier.id(), baseSpeed - 4, modifier.operation());
-            }
-            attributes.add(entry.attribute(), modifier, entry.slot());
-        }
-        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes.build().withTooltip(oldAttributes.showInTooltip()));
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean("BaseAttackSpeed", true));
+        if (data.getInt("WeaponFormulaVersion") >= 1 || !data.contains("ForgingGrade")) return;
+        var contents = stack.getOrDefault(DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.EMPTY);
+        var parts = contents.stream().toList();
+        if (parts.size() == DaggerStyle.PART_NAMES.size()) apply(stack, parts, data.getInt("ForgingGrade"));
     }
 
     public static List<Component> displayLines(ItemStack stack, boolean includeNativeStats) {

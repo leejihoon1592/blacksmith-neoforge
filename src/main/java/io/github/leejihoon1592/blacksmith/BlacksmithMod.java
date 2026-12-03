@@ -61,8 +61,11 @@ public class BlacksmithMod
     public static final DeferredHolder<Item, Item> MATERIAL_JOURNAL = ITEMS.register("material_journal", () -> new GuidebookItem(GuidebookItem.Book.MATERIALS));
     public static final DeferredHolder<Item, Item> WEAPON_LEDGER = ITEMS.register("weapon_ledger", () -> new GuidebookItem(GuidebookItem.Book.WEAPONS));
 
+    public static final DeferredHolder<Item, Item> THRUST_TEST = ITEMS.register("thrust_test", ThrustTestItem::new);
+
     public BlacksmithMod(IEventBus modEventBus, ModContainer context)
     {
+        if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) EpicFightThrustTest.register(modEventBus);
         modEventBus.addListener(GuideNetwork::register);
         MiningToolPredicate.TYPES.register(modEventBus);
 

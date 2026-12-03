@@ -107,6 +107,23 @@ public final class BlueprintTable {
     static final DeferredHolder<Item, Item> ULTRA_GREAT_SWORD = BlacksmithMod.ITEMS.register(
             "ultra_great_sword", BlueprintTable::forgedWeapon);
 
+    static final DeferredHolder<Item, Item> SHORT_SPEAR_BLADE = BlacksmithMod.ITEMS.register(
+            "short_spear_blade", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> SHORT_SPEAR_GRIP = BlacksmithMod.ITEMS.register(
+            "short_spear_grip", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> SHORT_SPEAR_POMMEL = BlacksmithMod.ITEMS.register(
+            "short_spear_pommel", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> SHORT_SPEAR = BlacksmithMod.ITEMS.register(
+            "short_spear", BlueprintTable::forgedWeapon);
+    static final DeferredHolder<Item, Item> LONG_SPEAR_BLADE = BlacksmithMod.ITEMS.register(
+            "long_spear_blade", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> LONG_SPEAR_GRIP = BlacksmithMod.ITEMS.register(
+            "long_spear_grip", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> LONG_SPEAR_POMMEL = BlacksmithMod.ITEMS.register(
+            "long_spear_pommel", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> LONG_SPEAR = BlacksmithMod.ITEMS.register(
+            "long_spear", BlueprintTable::forgedWeapon);
+
     private static Item forgedWeapon() {
         return new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON,
                 new Item.Properties().attributes(net.minecraft.world.item.SwordItem.createAttributes(
@@ -115,7 +132,7 @@ public final class BlueprintTable {
             public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level,
                                       net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
                 super.inventoryTick(stack, level, entity, slot, selected);
-                if (!level.isClientSide) DaggerStats.updateLegacyAttackSpeed(stack);
+                if (!level.isClientSide) DaggerStats.updateLegacyStats(stack);
             }
 
             @Override

@@ -44,6 +44,7 @@ public final class DaggerModels {
                 event.register(model("dagger_assembled", style, "blade_first_person"));
             }
             for (String part : DaggerStyle.PART_NAMES) {
+                if (DaggerStyle.isSpear(style.category()) && !spearHasVariant(style, part)) continue;
                 event.register(model("dagger_assembled", style, part));
                 if (style != DaggerStyle.CLASSIC) event.register(model("dagger_parts", style, part));
             }
@@ -55,32 +56,58 @@ public final class DaggerModels {
         var models = event.getModels();
         for (int i = 0; i < PART_ITEMS.size(); i++) {
             String part = DaggerStyle.PART_NAMES.get(i);
-            for (String item : List.of(PART_ITEMS.get(i), SHORT_SWORD_PART_ITEMS.get(i), LONG_SWORD_PART_ITEMS.get(i), GREAT_SWORD_PART_ITEMS.get(i), ULTRA_GREAT_SWORD_PART_ITEMS.get(i))) {
+            var itemIds = new ArrayList<>(List.of(PART_ITEMS.get(i), SHORT_SWORD_PART_ITEMS.get(i),
+                    LONG_SWORD_PART_ITEMS.get(i), GREAT_SWORD_PART_ITEMS.get(i), ULTRA_GREAT_SWORD_PART_ITEMS.get(i)));
+            if (!part.equals("guard")) {
+                itemIds.add("short_spear_" + part);
+                itemIds.add("long_spear_" + part);
+            }
+            for (String item : itemIds) {
                 models.computeIfPresent(ModelResourceLocation.inventory(id(item)), (key, base) ->
                         new OverrideModel(base, stack ->
-                                models.getOrDefault(model("dagger_parts", DaggerStyle.of(stack), part), base)));
+                                resolvePart(models, stack, false,
+                                        models.getOrDefault(model("dagger_parts", DaggerStyle.of(stack), part), base))));
             }
         }
-        for (String item : List.of("classic_dagger", "short_sword", "long_sword", "great_sword", "ultra_great_sword")) {
+        for (String item : List.of("classic_dagger", "short_sword", "long_sword", "great_sword", "ultra_great_sword", "short_spear", "long_spear")) {
             models.computeIfPresent(ModelResourceLocation.inventory(id(item)), (key, base) -> new OverrideModel(base, stack -> {
                 var contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
                 var parts = contents.stream().toList();
                 if (parts.size() != DaggerStyle.PART_NAMES.size()
-                        || parts.stream().allMatch(part -> DaggerStyle.of(part) == DaggerStyle.CLASSIC)) return base;
+                        || parts.stream().allMatch(part -> DaggerStyle.of(part) == DaggerStyle.CLASSIC
+                                && CustomBlueprints.model(part, true) == null)) return base;
                 var pieces = new ArrayList<BakedModel>(parts.size());
                 for (int i = 0; i < parts.size(); i++) {
-                    var piece = models.get(model("dagger_assembled", DaggerStyle.of(parts.get(i)),
-                            DaggerStyle.PART_NAMES.get(i)));
+                    if (i == 1 && DaggerStyle.isSpear(item) && parts.get(i).isEmpty()) continue;
+                    var piece = resolvePart(models, parts.get(i), true,
+                            models.get(model("dagger_assembled", DaggerStyle.of(parts.get(i)),
+                                    DaggerStyle.PART_NAMES.get(i))));
                     if (piece == null) return base;
                     pieces.add(piece);
                 }
                 var bladeStyle = DaggerStyle.of(parts.getFirst());
-                var firstPersonBlade = hasFirstPersonBlade(bladeStyle) && item.equals(bladeStyle.category())
+                var firstPersonBlade = CustomBlueprints.model(parts.getFirst(), true) == null
+                        && hasFirstPersonBlade(bladeStyle) && item.equals(bladeStyle.category())
                         ? models.get(model("dagger_assembled", bladeStyle, "blade_first_person"))
                         : null;
                 return new AssembledModel(base, pieces, bladeStyle, firstPersonBlade);
             }));
         }
+    }
+
+    private static BakedModel resolvePart(java.util.Map<ModelResourceLocation, BakedModel> models,
+                                          ItemStack stack, boolean assembled, BakedModel fallback) {
+        var custom = CustomBlueprints.model(stack, assembled);
+        return custom == null ? fallback : models.getOrDefault(ModelResourceLocation.standalone(custom), fallback);
+    }
+
+    private static boolean spearHasVariant(DaggerStyle style, String part) {
+        return switch (part) {
+            case "blade" -> true;
+            case "grip" -> style.id.endsWith("_01");
+            case "pommel" -> !style.id.endsWith("_05");
+            default -> false;
+        };
     }
 
     private static boolean hasFirstPersonBlade(DaggerStyle style) {

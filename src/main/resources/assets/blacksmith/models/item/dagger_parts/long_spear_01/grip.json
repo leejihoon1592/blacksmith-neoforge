@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "blacksmith:models/blueprints/long_spear/grip/long_spear_01.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "shade_quads": false,
+  "gui_light": "front",
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        10,
+        -18,
+        -25
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

@@ -1,1 +1,39 @@
-{"parent":"blacksmith:item/classic_dagger"}
+{
+  "parent": "blacksmith:item/classic_dagger",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -48,
+        25
+      ],
+      "translation": [
+        1.38,
+        2.45,
+        1.13
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -48,
+        25
+      ],
+      "translation": [
+        1.38,
+        2.45,
+        1.13
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    }
+  }
+}

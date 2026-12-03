@@ -1,0 +1,9 @@
+newmtl light
+Kd 1 1 1
+map_Kd blacksmith:item/dagger/metal_light
+neoforge_TintIndex 1
+
+newmtl dark
+Kd 1 1 1
+map_Kd blacksmith:item/dagger/metal_dark
+neoforge_TintIndex 1

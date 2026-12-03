@@ -50,6 +50,11 @@ final class ForgingPattern {
         var model = ResourceLocation.tryParse(data.getString("Model"));
         if (model == null || !model.getNamespace().equals(BlacksmithMod.MODID)
                 || !BlueprintMenu.isDraftablePath(model.getPath())) return Optional.empty();
+        if (CustomBlueprints.isCustom(model.getPath())) {
+            String template = CustomBlueprints.template(model.getPath());
+            if (template == null) return Optional.empty();
+            model = model.withPath(template);
+        }
         return PATTERNS.computeIfAbsent(model, ForgingPattern::load);
     }
 

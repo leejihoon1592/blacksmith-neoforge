@@ -55,6 +55,7 @@ final class BlueprintMenu extends AbstractContainerMenu {
 
     static boolean modelExists(String model) {
         if (!isDraftablePath(model)) return false;
+        if (CustomBlueprints.isCustom(model)) return CustomBlueprints.template(model) != null;
         var file = ModList.get().getModFileById(BlacksmithMod.MODID).getFile();
         return Files.isRegularFile(file.findResource("assets", BlacksmithMod.MODID, "models", model + ".json"));
     }
