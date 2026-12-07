@@ -1,4 +1,12 @@
 {
+  "gui.blacksmith.blueprint.variant.long_spear.blade.long_spear_sword_blade_2": "Sword Blade 2",
+  "gui.blacksmith.blueprint.variant.short_spear.blade.short_spear_sword_blade_2": "Sword Blade 2",
+  "gui.blacksmith.blueprint.variant.long_spear.blade.long_spear_cross_blade": "Cross Blade",
+  "gui.blacksmith.blueprint.variant.short_spear.blade.short_spear_cross_blade": "Cross Blade",
+  "gui.blacksmith.blueprint.variant.long_spear.blade.long_spear_sword_blade": "Sword Blade",
+  "gui.blacksmith.blueprint.variant.short_spear.blade.short_spear_sword_blade": "Sword Blade",
+  "gui.blacksmith.blueprint.category.short_spear.slashing": "Short Slashing Spear",
+  "gui.blacksmith.blueprint.category.long_spear.slashing": "Long Slashing Spear",
   "gui.blacksmith.blueprint.attack.thrust": "Thrusting",
   "gui.blacksmith.blueprint.attack.slash": "Slashing",
   "gui.blacksmith.blueprint.variant.long_spear.blade.long_spear_guandao": "Guandao",

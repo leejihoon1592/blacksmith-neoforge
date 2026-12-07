@@ -33,6 +33,7 @@ public final class ResearchCommands {
         boolean newBook = book.isEmpty();
         if (newBook) book = new ItemStack(BlacksmithMod.MATERIAL_JOURNAL.get());
         int count = ResearchData.unlockAll(book);
+        ResearchData.syncJournal(player, book);
         if (newBook) player.getInventory().placeItemBackInInventory(book);
         player.getInventory().setChanged();
         player.containerMenu.broadcastChanges();

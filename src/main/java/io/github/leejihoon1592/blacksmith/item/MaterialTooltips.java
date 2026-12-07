@@ -36,7 +36,7 @@ public final class MaterialTooltips {
 
         ItemStack stack = event.getItemStack();
         List<Component> tooltip = event.getToolTip();
-        if (stack.is(AlloyTrial.ALLOY_INGOT.get())) {
+        if (stack.is(AlloyTrial.ALLOY_INGOT.get()) || stack.is(AlloyTrial.ALLOY_BLOCK.get())) {
             appendAlloyDetails(stack, tooltip);
         } else if (stack.getItem() instanceof ForgedBladeItem) {
             var material = ForgedBladeItem.material(stack);

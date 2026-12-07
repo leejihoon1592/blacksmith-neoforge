@@ -45,7 +45,7 @@ public final class AlloyFurnaceEntity extends BlockEntity {
 
     void dropInputs(Level level) {
         if (batch.failed()) return;
-        if (poured == 0) {
+        if (batch.status() != AlloyBatch.Status.SUCCEEDED) {
             if (batch.status() == AlloyBatch.Status.ACTIVE
                     && batch.progress().stream().noneMatch(charge -> charge.meltedTicks() > 0)) {
                 Containers.dropContents(level, worldPosition, inputs);
@@ -184,7 +184,7 @@ public final class AlloyFurnaceEntity extends BlockEntity {
         fuel = SmeltingFuel.restore(tag.getString("Fuel"));
         crucibleMounted = tag.getBoolean("CrucibleMounted");
         batch = AlloyBatch.load(tag.getCompound("Batch"));
-        poured = Math.clamp(tag.getInt("Poured"), 0, Math.max(0, remainingPours() - 1));
+        poured = Math.clamp(tag.getInt("Poured"), 0, Math.max(0, batch.metalCount() - 1));
         for (int i = 0; i < inputs.getContainerSize(); i++) {
             inputs.setItem(i, ItemStack.parseOptional(registries, tag.getCompound("Input" + i)));
         }

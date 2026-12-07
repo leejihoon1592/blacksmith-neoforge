@@ -25,6 +25,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
     static final int LONG_SPEAR = 4;
     static final int PANEL_WIDTH = 122;
     private static final int PARTS = 4;
+    private static final String RECOVERED_WEAR = "RecoveredWeaponWear";
     private static final int WEAPON_INPUT = PARTS + 1;
     private static final int INVENTORY_START = WEAPON_INPUT + 1 + PARTS;
     private final DataSlot mode = DataSlot.standalone();
@@ -96,7 +97,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
                     var contents = storedParts(weaponInput.getItem(0));
                     if (!contents.isEmpty()) recoveredFamily.set(weaponFamily(weaponInput.getItem(0)));
                     for (int i = 0; i < PARTS; i++) {
-                        recoveredParts.setItem(i, contents.isEmpty() ? ItemStack.EMPTY : contents.get(i).copy());
+                        recoveredParts.setItem(i, contents.isEmpty() ? ItemStack.EMPTY : withRecoveredWear(contents.get(i), weaponInput.getItem(0)));
                     }
                 });
             }
@@ -168,7 +169,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
                     enchantments.set(entry.getKey(), entry.getIntValue() - 1);
                 }
             });
-            updated.setDamageValue(Math.min(weapon.getDamageValue(), updated.getMaxDamage() - 1));
+            restoreWear(updated, Math.max(wearOf(weapon), wearOf(updated)));
             weaponInput.setItem(0, updated);
             carried.shrink(1);
             if (!carried.isEmpty()) player.getInventory().placeItemBackInInventory(oldPart);
@@ -184,7 +185,35 @@ final class AssemblyMenu extends AbstractContainerMenu {
         int grade = (int) components.stream().filter(part -> !part.isEmpty())
                 .mapToInt(ForgingQuality::storedGrade).average().orElse(0);
         DaggerStats.apply(weapon, components, grade);
+        double inheritedWear = components.stream().filter(part -> !part.isEmpty())
+                .mapToDouble(part -> part.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                        .copyTag().getDouble(RECOVERED_WEAR)).max().orElse(0);
+        restoreWear(weapon, inheritedWear);
         CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> tag.putInt("ForgingGrade", grade));
+    }
+
+    private static double wearOf(ItemStack weapon) {
+        return weapon.getMaxDamage() > 0 ? (double) weapon.getDamageValue() / weapon.getMaxDamage() : 0;
+    }
+
+    private static ItemStack withRecoveredWear(ItemStack part, ItemStack weapon) {
+        ItemStack recovered = part.copy();
+        double wear = wearOf(weapon);
+        if (!recovered.isEmpty()) {
+            CustomData.update(DataComponents.CUSTOM_DATA, recovered,
+                    tag -> {
+                        if (wear > 0) tag.putDouble(RECOVERED_WEAR, wear);
+                        else tag.remove(RECOVERED_WEAR);
+                    });
+        }
+        return recovered;
+    }
+
+    private static void restoreWear(ItemStack weapon, double wear) {
+        int maximum = weapon.getMaxDamage();
+        if (maximum > 0) {
+            weapon.setDamageValue(Math.min(maximum - 1, (int) Math.round(maximum * Math.clamp(wear, 0, 1))));
+        }
     }
 
     private List<ItemStack> storedParts(ItemStack weapon) {

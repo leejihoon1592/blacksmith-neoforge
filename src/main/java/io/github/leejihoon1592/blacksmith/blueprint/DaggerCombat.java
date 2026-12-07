@@ -8,7 +8,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
@@ -28,7 +27,7 @@ public final class DaggerCombat {
 
     private DaggerCombat() {}
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void rollCritical(CriticalHitEvent event) {
         Player player = event.getEntity();
         if (player.level().isClientSide) return;
@@ -45,9 +44,8 @@ public final class DaggerCombat {
 
     @SubscribeEvent
     public static void applyDamageBonus(LivingIncomingDamageEvent event) {
-        var source = event.getSource();
-        if (!source.is(DamageTypes.PLAYER_ATTACK) || !(source.getEntity() instanceof Player player)
-                || source.getDirectEntity() != player) return;
+        var player = directAttacker(event.getSource());
+        if (player == null || player.level().isClientSide) return;
         var stats = DaggerStats.combatStats(player.getMainHandItem());
         if (stats != null) {
             event.setAmount((float) (event.getAmount() * (1 + stats.damageBonus())));
@@ -64,9 +62,9 @@ public final class DaggerCombat {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void applySpearDistance(LivingIncomingDamageEvent event) {
-        var player = directAttacker(event.getSource());
+        var player = directSpearAttacker(event.getSource());
         if (player == null || player.level().isClientSide) return;
-        int reach = DaggerStyle.spearReach(player.getMainHandItem());
+        double reach = spearReach(player);
         if (reach == 0) return;
 
         double distance = hitDistance(player, event.getEntity());
@@ -79,15 +77,15 @@ public final class DaggerCombat {
 
         double multiplier = distance <= reach - 2 ? 0.50
                 : distance <= reach - 1 ? 0.80
-                : reach == 3 ? 1.50 : 2.00;
+                : DaggerStyle.spearReach(player.getMainHandItem()) == 3 ? 1.50 : 2.00;
         event.setAmount((float) (event.getAmount() * multiplier));
     }
 
     @SubscribeEvent
     public static void pushWithSpear(LivingDamageEvent.Post event) {
-        var player = directAttacker(event.getSource());
+        var player = directSpearAttacker(event.getSource());
         if (player == null || player.level().isClientSide || event.getNewDamage() <= 0) return;
-        int reach = DaggerStyle.spearReach(player.getMainHandItem());
+        double reach = spearReach(player);
         var target = event.getEntity();
         if (reach == 0 || hitDistance(player, target) > reach - 1 || !target.isAlive()) return;
 
@@ -95,7 +93,12 @@ public final class DaggerCombat {
         if (away.lengthSqr() < 1.0E-6) {
             away = player.getLookAngle().multiply(1, 0, 1);
         }
-        target.move(MoverType.SELF, away.normalize().scale(0.75));
+        target.knockback(0.4, -away.x, -away.z);
+    }
+
+    public static double spearReach(Player player) {
+        int base = DaggerStyle.spearReach(player.getMainHandItem());
+        return base == 0 ? 0 : Math.max(base, player.entityInteractionRange() - (player.isCreative() ? 2 : 0));
     }
 
     private static Player directAttacker(DamageSource source) {
@@ -103,23 +106,24 @@ public final class DaggerCombat {
                 && source.getDirectEntity() == player ? player : null;
     }
 
+    private static Player directSpearAttacker(DamageSource source) {
+        if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player) return null;
+        return source.is(DamageTypes.PLAYER_ATTACK)
+                || (ModList.get().isLoaded("epicfight") && EpicFightThrustTest.isEpicFightDamage(source))
+                ? player : null;
+    }
+
     private static double hitDistance(Player player, LivingEntity target) {
-        var eye = player.getEyePosition();
-        var box = target.getBoundingBox();
-        return eye.distanceTo(new Vec3(Math.clamp(eye.x, box.minX, box.maxX),
-                Math.clamp(eye.y, box.minY, box.maxY), Math.clamp(eye.z, box.minZ, box.maxZ)));
+        return Math.hypot(player.getX() - target.getX(), player.getZ() - target.getZ());
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void allowRapidDaggerHits(LivingIncomingDamageEvent event) {
-        var source = event.getSource();
-        if (event.getEntity().level().isClientSide || event.getAmount() <= 0
-                || !source.is(DamageTypes.PLAYER_ATTACK) || !(source.getEntity() instanceof Player player)
-                || source.getDirectEntity() != player || DaggerStats.combatStats(player.getMainHandItem()) == null) return;
+        var player = directAttacker(event.getSource());
+        if (player == null || player.level().isClientSide || event.getAmount() <= 0
+                || !ModList.get().isLoaded("epicfight")
+                || !EpicFightThrustTest.isThrustFlurry(event.getSource())) return;
 
-        // Vanilla compares against the last hit only while this timer exceeds ten ticks.
-        var target = event.getEntity();
-        target.invulnerableTime = Math.min(target.invulnerableTime, UNRESTRICTED_HURT_TIME);
         event.setInvulnerabilityTicks(UNRESTRICTED_HURT_TIME);
     }
 }

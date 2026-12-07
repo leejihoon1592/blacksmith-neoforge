@@ -50,6 +50,9 @@ public final class AlloyTrial {
     static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CruciblePartRecipe>> CRUCIBLE_PART_RECIPE =
             RECIPES.register("crucible_wall", () -> new SimpleCraftingRecipeSerializer<>(CruciblePartRecipe::new));
 
+    static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AlloyBlockRecipe>> ALLOY_BLOCK_RECIPE =
+            RECIPES.register("alloy_block", () -> new SimpleCraftingRecipeSerializer<>(AlloyBlockRecipe::new));
+
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, BlacksmithMod.MODID);
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlloyFurnaceEntity>> FURNACE_ENTITY =

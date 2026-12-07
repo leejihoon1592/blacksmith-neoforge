@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "blacksmith:models/blueprints/short_spear/blade/short_spear_cross_blade.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "shade_quads": true,
+  "gui_light": "front",
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        8,
+        -10,
+        -18
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

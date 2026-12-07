@@ -94,7 +94,13 @@ public enum DaggerStyle {
     SHORT_SPEAR_YANYUEDAO(82, "short_spear_yanyuedao", true),
     SHORT_SPEAR_PODAO(83, "short_spear_podao", true),
     SHORT_SPEAR_MIAODAO(84, "short_spear_miaodao", true),
-    SHORT_SPEAR_GLAIVE(85, "short_spear_glaive", true);
+    SHORT_SPEAR_GLAIVE(85, "short_spear_glaive", true),
+    SHORT_SPEAR_SWORD_BLADE(86, "short_spear_sword_blade", true),
+    LONG_SPEAR_SWORD_BLADE(87, "long_spear_sword_blade", true),
+    SHORT_SPEAR_CROSS_BLADE(88, "short_spear_cross_blade"),
+    LONG_SPEAR_CROSS_BLADE(89, "long_spear_cross_blade"),
+    SHORT_SPEAR_SWORD_BLADE_2(90, "short_spear_sword_blade_2"),
+    LONG_SPEAR_SWORD_BLADE_2(91, "long_spear_sword_blade_2");
 
     static final List<String> PART_NAMES = List.of("blade", "guard", "grip", "pommel");
     private static final DaggerStyle[] STYLES = values();

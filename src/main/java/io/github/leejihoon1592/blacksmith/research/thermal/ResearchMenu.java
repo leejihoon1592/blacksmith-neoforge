@@ -29,6 +29,7 @@ public final class ResearchMenu extends AbstractContainerMenu {
             public void set(int i, int value) {}
             public int getCount() { return 4; }
         }, ResearchData.ids());
+        if (mode == 1 && inventory.player instanceof ServerPlayer player) ResearchData.syncJournal(player, book());
     }
     private ResearchMenu(int id, Inventory inventory, int mode, Container contents, ResearchBlockEntity station, ContainerData values, List<String> materials) {
         super(ResearchRegistry.MENU.get(), id);
@@ -56,6 +57,12 @@ public final class ResearchMenu extends AbstractContainerMenu {
             addSlot(new Slot(contents,0,20,42) {
                 public boolean mayPlace(ItemStack s) { return mode!=2 && s.is(BlacksmithMod.MATERIAL_JOURNAL.get()); }
                 public boolean mayPickup(Player p) { return mode!=2; }
+                @Override public void setChanged() {
+                    if (mode == 1 && inventory.player instanceof ServerPlayer player) {
+                        ResearchData.syncJournal(player, getItem());
+                    }
+                    super.setChanged();
+                }
             });
             if(mode==1) for(int i=1;i<=6;i++) addSlot(new Slot(contents,i,20+(i-1)*19,82) {
                 public boolean mayPlace(ItemStack s) { return s.is(ResearchRegistry.NOTE.get()); }
@@ -70,6 +77,7 @@ public final class ResearchMenu extends AbstractContainerMenu {
     public static void writeOpen(FriendlyByteBuf buf, int mode) { buf.writeInt(mode); buf.writeCollection(ResearchData.ids(), (b,s)->b.writeUtf(s,128)); }
     public static void openBook(ServerPlayer player, InteractionHand hand) {
         ItemStack held=player.getItemInHand(hand);
+        ResearchData.syncJournal(player, held);
         player.openMenu(new SimpleMenuProvider((id,inventory,p)-> {
             SimpleContainer contents=new SimpleContainer(13); contents.setItem(0,held);
             ResearchMenu menu=new ResearchMenu(id,inventory,2,contents,null,new SimpleContainerData(4),ResearchData.ids());
@@ -82,7 +90,10 @@ public final class ResearchMenu extends AbstractContainerMenu {
     public ItemStack book() { return contents.getItem(0); }
     public void record(Player player,String material,String property,double guess) {
         if((mode != 1 && mode != 2) || !stillValid(player) || !book().is(BlacksmithMod.MATERIAL_JOURNAL.get()) || !(property.equals("point") || property.equals("seconds") || (mode == 1 && (ResearchData.isMechanicalProperty(property))))) return;
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
+        ResearchData.syncJournal(serverPlayer, book());
         ResearchData.record(book(),material,property,guess);
+        ResearchData.syncJournal(serverPlayer, book());
         contents.setChanged(); player.getInventory().setChanged(); broadcastChanges();
     }
     @Override public boolean clickMenuButton(Player player,int button) {

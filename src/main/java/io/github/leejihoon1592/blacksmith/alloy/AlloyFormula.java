@@ -49,7 +49,7 @@ public final class AlloyFormula {
         double green = 60 + stats.elasticity() * 6;
         double blue = 60 + stats.hardness() * 6;
         double gray = (red + green + blue) / 3;
-        double density = stats.durability() / 2;
+        double density = stats.durability() / 4.0;
         return brightenColor(channel(red, gray, density) << 16 | channel(green, gray, density) << 8
                 | channel(blue, gray, density));
     }

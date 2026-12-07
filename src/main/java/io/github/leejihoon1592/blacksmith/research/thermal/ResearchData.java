@@ -104,6 +104,36 @@ public final class ResearchData extends SimpleJsonResourceReloadListener {
     public static List<String> ids() { return List.copyOf(materials.keySet()); }
     private static final String ENTRIES = "ResearchEntries";
 
+    private static final String PLAYER_ENTRIES = "BlacksmithResearchEntries";
+
+    static void syncJournal(net.minecraft.server.level.ServerPlayer player, ItemStack book) {
+        if (!book.is(BlacksmithMod.MATERIAL_JOURNAL.get())) return;
+        var root = player.getPersistentData();
+        var persisted = root.getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        var journalData = book.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        var journalEntries = journalData.getCompound(ENTRIES);
+        var saved = persisted.getCompound(PLAYER_ENTRIES);
+        for (String material : journalEntries.getAllKeys()) {
+            var entry = journalEntries.getCompound(material);
+            var destination = saved.getCompound(material);
+            for (String key : entry.getAllKeys()) {
+                if (!key.endsWith("Grade")) continue;
+                String property = key.substring(0, key.length() - "Grade".length());
+                if (!entry.contains(property)) continue;
+                if (!destination.contains(key) || entry.getInt(key) > destination.getInt(key)) {
+                    destination.putInt(key, entry.getInt(key));
+                    destination.put(property, entry.get(property).copy());
+                }
+            }
+            saved.put(material, destination);
+        }
+        if (saved.isEmpty()) return;
+        persisted.put(PLAYER_ENTRIES, saved);
+        root.put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, persisted);
+        journalData.put(ENTRIES, saved.copy());
+        book.set(DataComponents.CUSTOM_DATA, CustomData.of(journalData));
+    }
+
     static int unlockAll(ItemStack book) {
         var data = book.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         var entries = data.getCompound(ENTRIES);

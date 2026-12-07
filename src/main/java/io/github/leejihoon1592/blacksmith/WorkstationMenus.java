@@ -12,7 +12,14 @@ public final class WorkstationMenus {
         for (var player : server.players()) {
             var menu = player.containerMenu;
             if (menu == player.inventoryMenu) continue;
-            var key = BuiltInRegistries.MENU.getKey(menu.getType());
+            net.minecraft.world.inventory.MenuType<?> type;
+            try {
+                type = menu.getType();
+            } catch (UnsupportedOperationException ignored) {
+                // Some menus have no registered type, so they do not belong to this mod.
+                continue;
+            }
+            var key = BuiltInRegistries.MENU.getKey(type);
             if (key != null && key.getNamespace().equals(BlacksmithMod.MODID) && !menu.stillValid(player)) {
                 player.closeContainer();
             }

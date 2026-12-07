@@ -1,4 +1,12 @@
 {
+  "gui.blacksmith.blueprint.variant.long_spear.blade.long_spear_sword_blade_2": "검날형2",
+  "gui.blacksmith.blueprint.variant.short_spear.blade.short_spear_sword_blade_2": "검날형2",
+  "gui.blacksmith.blueprint.variant.long_spear.blade.long_spear_cross_blade": "십자형",
+  "gui.blacksmith.blueprint.variant.short_spear.blade.short_spear_cross_blade": "십자형",
+  "gui.blacksmith.blueprint.variant.long_spear.blade.long_spear_sword_blade": "검날형",
+  "gui.blacksmith.blueprint.variant.short_spear.blade.short_spear_sword_blade": "검날형",
+  "gui.blacksmith.blueprint.category.short_spear.slashing": "베기 단창",
+  "gui.blacksmith.blueprint.category.long_spear.slashing": "베기 장창",
   "gui.blacksmith.blueprint.attack.thrust": "찌르기형",
   "gui.blacksmith.blueprint.attack.slash": "베기형",
   "gui.blacksmith.blueprint.variant.long_spear.blade.long_spear_guandao": "관도",

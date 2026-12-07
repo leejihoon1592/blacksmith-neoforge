@@ -1,8 +1,6 @@
 package io.github.leejihoon1592.blacksmith;
 
-import com.mojang.logging.LogUtils;
 import io.github.leejihoon1592.blacksmith.blueprint.DaggerStyle;
-import org.slf4j.Logger;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,10 +17,7 @@ import yesman.epicfight.skill.weaponinnate.WeaponInnateSkill;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.AnimationManager.AnimationRegistryEvent;
 import yesman.epicfight.api.animation.types.AttackAnimation;
-import yesman.epicfight.api.animation.types.DynamicAnimation;
 import yesman.epicfight.api.animation.types.DashAttackAnimation;
-import yesman.epicfight.api.animation.types.EntityState;
-import yesman.epicfight.api.asset.AssetAccessor;
 import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 import yesman.epicfight.api.animation.types.ComboAttackAnimation;
 import yesman.epicfight.api.animation.property.AnimationProperty.AttackAnimationProperty;
@@ -45,8 +40,7 @@ import yesman.epicfight.world.capabilities.item.CapabilityItem.WeaponCategories;
 import yesman.epicfight.world.capabilities.item.WeaponCapability;
 
 public final class EpicFightThrustTest {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    private static final MultiOBBCollider LONG_SPEAR_COLLIDER = new MultiOBBCollider(3, 0.6, 0.6, 2.5, 0, 0, -2.5);
+    private static final MultiOBBCollider LONG_SPEAR_COLLIDER = new SpearCollider(5);
     private static final float STRONG_THRUST_CONTACT_END = 0.40F;
     private static final float STRONG_THRUST_RECOVERY_END = STRONG_THRUST_CONTACT_END + 0.30F;
     private static final DeferredRegister<Skill> SKILLS =
@@ -64,7 +58,6 @@ public final class EpicFightThrustTest {
 
     private static AnimationAccessor<AttackAnimation> longSpearSweep;
     private static AnimationAccessor<ComboAttackAnimation> shortSpearAuto;
-    private static AnimationAccessor<ComboAttackAnimation> shortSpearDash;
     private static AnimationAccessor<DashAttackAnimation> shortSpearFinisher;
     private static AnimationAccessor<ComboAttackAnimation> shortSpearSequence;
     private static AnimationAccessor<ComboAttackAnimation> strongThrust;
@@ -133,7 +126,7 @@ public final class EpicFightThrustTest {
                             .hitSound(EpicFightSounds.BLADE_HIT)
                             .hitParticle(EpicFightParticles.HIT_BLADE)
                             .collider(longSpear ? LONG_SPEAR_COLLIDER
-                                    : name.startsWith("short_spear") ? new MultiOBBCollider(3, 0.6, 0.6, 1.5, 0, 0, -1.5)
+                                    : name.startsWith("short_spear") ? new SpearCollider(3)
                                     : ColliderPreset.SPEAR)
                             .addConditionals(preset)
                             .canBePlacedOffhand(false)
@@ -166,9 +159,6 @@ public final class EpicFightThrustTest {
                 attack.addProperty(AttackAnimationProperty.BASIS_ATTACK_SPEED, 1.2F);
                 return attack;
             });
-            shortSpearDash = builder.nextAccessor("biped/combat/short_spear_dash", id ->
-                    new ComboAttackAnimation(0.10F, 0.25F, 0.40F, 0.75F,
-                            null, Armatures.BIPED.get().toolR, id, Armatures.BIPED));
             shortSpearSequence = builder.nextAccessor("biped/combat/short_spear_sequence", id -> {
                 var attack = new ComboAttackAnimation(0.10F, id, Armatures.BIPED,
                         phase(0.0F, 0.35F, 0.45F, 1.2167F),
@@ -197,28 +187,7 @@ public final class EpicFightThrustTest {
                 }
                 phases[6] = phase(0.80F, 1.13F, 1.28F, 1.87F)
                         .addProperty(AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(1.3F));
-                var attack = new AttackAnimation(0.05F, id, Armatures.BIPED, phases) {
-                    @Override
-                    protected void hurtCollidingEntities(LivingEntityPatch<?> patch, float previous, float elapsed,
-                            EntityState previousState, EntityState state, Phase phase) {
-                        int triedBefore = patch.getCurrentlyAttackTriedEntities().size();
-                        int hitBefore = patch.getCurrentlyActuallyHitEntities().size();
-                        super.hurtCollidingEntities(patch, previous, elapsed, previousState, state, phase);
-                        LOGGER.info("[ThrustDebug] phase={} time={} active={} newAttempts={} newHits={}",
-                                getPhaseOrderByTime(elapsed) + 1, elapsed, state.attacking(),
-                                patch.getCurrentlyAttackTriedEntities().size() - triedBefore,
-                                patch.getCurrentlyActuallyHitEntities().size() - hitBefore);
-                    }
-
-                    @Override
-                    public void end(LivingEntityPatch<?> patch, AssetAccessor<? extends DynamicAnimation> next,
-                            boolean completed) {
-                        if (!patch.isLogicalClient()) {
-                            LOGGER.info("[ThrustDebug] end completed={} next={}", completed, next);
-                        }
-                        super.end(patch, next, completed);
-                    }
-                };
+                var attack = new AttackAnimation(0.05F, id, Armatures.BIPED, phases);
                 attack.addProperty(AttackAnimationProperty.ATTACK_SPEED_FACTOR, 0.0F);
                 return attack;
             });
@@ -231,19 +200,7 @@ public final class EpicFightThrustTest {
             @Override
             public java.util.List<net.minecraft.world.entity.Entity> getCollidingEntities(
                     LivingEntityPatch<?> patch, AttackAnimation attack, float previous, float elapsed, float speed) {
-                var hits = new java.util.ArrayList<>(super.getCollidingEntities(patch, attack, previous, elapsed, speed));
-                var attacker = patch.getOriginal();
-                var eye = attacker.getEyePosition();
-                int reach = DaggerStyle.spearReach(attacker.getMainHandItem());
-                var aim = eye.add(attacker.getLookAngle().scale(reach));
-                for (var target : attacker.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                        attacker.getBoundingBox().inflate(reach), candidate -> candidate != attacker && candidate.isAlive())) {
-                    if (!hits.contains(target) && attacker.hasLineOfSight(target)
-                            && target.getBoundingBox().clip(eye, aim).isPresent()) {
-                        hits.add(target);
-                    }
-                }
-                return hits;
+                return addAimedSpearHits(patch, super.getCollidingEntities(patch, attack, previous, elapsed, speed));
             }
         };
     }
@@ -287,6 +244,72 @@ public final class EpicFightThrustTest {
         return time >= STRONG_THRUST_CONTACT_END && time < STRONG_THRUST_RECOVERY_END;
     }
 
+    public static boolean isThrustFlurry(net.minecraft.world.damagesource.DamageSource source) {
+        return flurry != null
+                && source instanceof yesman.epicfight.world.damagesource.EpicFightDamageSource epicSource
+                && flurry.equals(epicSource.getAnimation());
+    }
+
+    private static final class SpearCollider extends MultiOBBCollider {
+        private final int baseReach;
+
+        SpearCollider(int baseReach) {
+            super(3, 0.6, 0.6, baseReach / 2.0, 0, 0, -baseReach / 2.0);
+            this.baseReach = baseReach;
+        }
+
+        @Override
+        public java.util.List<net.minecraft.world.entity.Entity> updateAndSelectCollideEntity(
+                LivingEntityPatch<?> patch, AttackAnimation attack, float previous, float elapsed,
+                yesman.epicfight.api.animation.Joint joint, float speed) {
+            double reach = spearReach(patch);
+            MultiOBBCollider extended = reach > baseReach
+                    ? new MultiOBBCollider(3, 0.6, 0.6, reach / 2, 0, 0, -reach / 2) : null;
+            var hits = extended == null
+                    ? super.updateAndSelectCollideEntity(patch, attack, previous, elapsed, joint, speed)
+                    : extended.updateAndSelectCollideEntity(patch, attack, previous, elapsed, joint, speed);
+            var animation = attack.getAccessor();
+            if (animation.equals(shortSpearAuto) || animation.equals(shortSpearFinisher)
+                    || animation.equals(flurry) || animation.equals(shortSpearSequence)
+                    || animation.equals(Animations.SPEAR_DASH)) {
+                return addAimedSpearHits(patch, hits);
+            }
+            return hits;
+        }
+    }
+
+    private static double spearReach(LivingEntityPatch<?> patch) {
+        var attacker = patch.getOriginal();
+        return attacker instanceof net.minecraft.world.entity.player.Player player
+                ? io.github.leejihoon1592.blacksmith.blueprint.DaggerCombat.spearReach(player)
+                : DaggerStyle.spearReach(attacker.getMainHandItem());
+    }
+
+    private static java.util.List<net.minecraft.world.entity.Entity> addAimedSpearHits(
+            LivingEntityPatch<?> patch, java.util.List<net.minecraft.world.entity.Entity> existing) {
+        double reach = spearReach(patch);
+        if (reach <= 0) return existing;
+
+        var attacker = patch.getOriginal();
+        var eye = attacker.getEyePosition();
+        var look = attacker.getLookAngle();
+        double horizontal = Math.hypot(look.x, look.z);
+        var aim = eye.add(look.scale(Math.min(reach / Math.max(horizontal, 1.0E-6), 2 * reach)));
+        var hits = new java.util.ArrayList<>(existing);
+        for (var target : attacker.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                attacker.getBoundingBox().inflate(reach), candidate -> candidate != attacker && candidate.isAlive())) {
+            if (!hits.contains(target) && target.getBoundingBox().clip(eye, aim).isPresent()
+                    && attacker.hasLineOfSight(target)) {
+                hits.add(target);
+            }
+        }
+        return hits;
+    }
+
+    public static boolean isEpicFightDamage(net.minecraft.world.damagesource.DamageSource source) {
+        return source instanceof yesman.epicfight.world.damagesource.EpicFightDamageSource;
+    }
+
     public static boolean isSpearSweep(net.minecraft.world.damagesource.DamageSource source) {
         return longSpearSweep != null
                 && source instanceof yesman.epicfight.world.damagesource.EpicFightDamageSource epicSource
@@ -303,12 +326,8 @@ public final class EpicFightThrustTest {
 
     static void playFlurry(ServerPlayer player) {
         var patch = EpicFightCapabilities.getEntityPatch(player, ServerPlayerPatch.class);
-        LOGGER.info("[ThrustDebug] hold request: combatMode={} busy={} registered={}",
-                patch != null && patch.isEpicFightMode(),
-                patch != null && patch.getEntityState().inaction(), flurry != null);
         if (patch != null && patch.isEpicFightMode() && flurry != null
                 && (!patch.getEntityState().inaction() || canCancelStrongThrust(patch))) {
-            LOGGER.info("[ThrustDebug] start");
             patch.playAnimationSynchronized(flurry, 0);
         }
     }

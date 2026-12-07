@@ -88,6 +88,15 @@ public final class ResearchScreen extends ResearchStationScreen<ResearchMenu> {
         }
         return super.keyPressed(key,scan,modifiers);
     }
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (menu.mode == 2) {
+            renderBg(graphics, partialTick, mouseX, mouseY);
+        } else {
+            super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        }
+    }
+
     @Override protected void renderLabels(GuiGraphics g,int mx,int my) {
         text(g,title,12,12);
         if(menu.mode==0) {
