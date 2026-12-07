@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "gui_light": "front",
+  "shade_quads": true,
+  "model": "blacksmith:models/blueprints/mace/head/morningstar.obj",
+  "parent": "minecraft:block/block",
+  "automatic_culling": false,
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  }
+}

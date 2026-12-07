@@ -56,6 +56,39 @@ public final class EpicFightThrustTest {
                             builder -> new HoldSkill(builder, EpicFightThrustTest::playLongSpearSweep))
                             .setResource(Skill.Resource.NONE).newProperty().build(key));
 
+    private static final DeferredHolder<Skill, SimpleWeaponInnateSkill> MACE_HOLD_SKILL =
+            SKILLS.register("mace_rushing_tempo", key ->
+                    SimpleWeaponInnateSkill.createSimpleWeaponInnateBuilder(
+                            builder -> new HoldSkill(builder, EpicFightThrustTest::playMaceHold))
+                            .setResource(Skill.Resource.NONE).newProperty().build(key));
+
+    private static final DeferredHolder<Skill, WeaponInnateSkill> HEAVY_MACE_HOLD_SKILL =
+            SKILLS.register("heavy_mace_hold", key ->
+                    WeaponInnateSkill.createWeaponInnateBuilder(
+                            HeavyMaceChargeSkill::new)
+                            .setResource(Skill.Resource.NONE)
+                            .setActivateType(Skill.ActivateType.HELD)
+                            .newProperty().build(key));
+
+    public static boolean isMaceHold(net.minecraft.world.damagesource.DamageSource source) {
+        return source instanceof yesman.epicfight.world.damagesource.EpicFightDamageSource epicSource
+                && Animations.RUSHING_TEMPO2.equals(epicSource.getAnimation());
+    }
+
+    private static void playMaceHold(ServerPlayer player) {
+        playMaceHold(player, Animations.RUSHING_TEMPO2);
+    }
+
+    private static void playMaceHold(ServerPlayer player, AnimationAccessor<? extends AttackAnimation> animation) {
+        var patch = EpicFightCapabilities.getEntityPatch(player, ServerPlayerPatch.class);
+        if (patch != null && patch.isEpicFightMode() && !patch.getEntityState().inaction()) {
+            patch.playAnimationSynchronized(animation, 0);
+        }
+    }
+
+    private static AnimationAccessor<ComboAttackAnimation> maceFirstAttack;
+    private static AnimationAccessor<ComboAttackAnimation> maceSecondAttack;
+    private static AnimationAccessor<ComboAttackAnimation> maceThirdAttack;
     private static AnimationAccessor<AttackAnimation> longSpearSweep;
     private static AnimationAccessor<ComboAttackAnimation> shortSpearAuto;
     private static AnimationAccessor<DashAttackAnimation> shortSpearFinisher;
@@ -67,7 +100,17 @@ public final class EpicFightThrustTest {
 
     static void register(IEventBus bus) {
         SKILLS.register(bus);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(HeavyMaceChargeSkill::tickLeap);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(HeavyMaceChargeSkill::useLandingDamage);
         bus.addListener(EpicFightThrustTest::registerAnimations);
+        registerPreset("mace", () -> Moveset.builder().parent(EpicFightMovesets.SWORD_1H)
+                .addInnateSkill((stack, player) -> MACE_HOLD_SKILL.get())
+                .replaceComboAttacks(maceFirstAttack, maceSecondAttack, maceThirdAttack,
+                        Animations.TOOL_DASH, Animations.SWORD_AIR_SLASH));
+        registerPreset("two_handed_mace", () -> Moveset.builder().parent(EpicFightMovesets.GREATSWORD_2H)
+                .addInnateSkill((stack, player) -> HEAVY_MACE_HOLD_SKILL.get())
+                .replaceComboAttacks(Animations.GREATSWORD_AUTO1, Animations.SPEAR_TWOHAND_AUTO2,
+                        Animations.GREATSWORD_DASH, Animations.GREATSWORD_DASH, Animations.THE_GUILLOTINE));
         registerPreset("long_spear", () -> thrustMoveset(true));
         registerPreset("thrust_test", () -> spearMoveset()
                 .replaceComboAttacks(Animations.SPEAR_ONEHAND_AUTO, Animations.SPEAR_ONEHAND_AUTO,
@@ -99,6 +142,9 @@ public final class EpicFightThrustTest {
 
     private static void registerPreset(String name, java.util.function.Supplier<Moveset.Builder> moveset) {
         ResourceLocation preset = ResourceLocation.fromNamespaceAndPath(BlacksmithMod.MODID, name);
+        boolean heavyMace = name.equals("two_handed_mace");
+        boolean mace = name.equals("mace") || heavyMace;
+        Styles defaultStyle = heavyMace ? Styles.TWO_HAND : Styles.ONE_HAND;
         boolean longSpear = name.equals("long_spear");
         boolean useBladeType = longSpear || name.equals("short_spear_separate");
         ResourceLocation slashPreset = preset.withSuffix("_slash");
@@ -114,23 +160,25 @@ public final class EpicFightThrustTest {
                 event.addConditional(slashPreset, ProviderConditional.createCustom(Styles.TWO_HAND,
                         patch -> DaggerStyle.hasSlashingSpearBlade(patch.getOriginal().getMainHandItem()), false));
             } else {
-                event.addConditional(preset, ProviderConditional.createDefault(Styles.ONE_HAND, false));
+                event.addConditional(preset, ProviderConditional.createDefault(defaultStyle, false));
             }
         });
         EpicFightEventHooks.Registry.WEAPON_CAPABILITY_PRESET.registerEvent(event ->
                 event.getTypeEntry().put(preset, (Item item) -> {
                     var weapon = WeaponCapability.builder()
                             .identifier(preset)
-                            .category(WeaponCategories.SPEAR)
-                            .swingSound(EpicFightSounds.WHOOSH_ROD)
-                            .hitSound(EpicFightSounds.BLADE_HIT)
+                            .category(heavyMace ? WeaponCategories.GREATSWORD
+                                    : mace ? WeaponCategories.SWORD : WeaponCategories.SPEAR)
+                            .swingSound(mace ? EpicFightSounds.WHOOSH : EpicFightSounds.WHOOSH_ROD)
+                            .hitSound(mace ? EpicFightSounds.BLUNT_HIT : EpicFightSounds.BLADE_HIT)
                             .hitParticle(EpicFightParticles.HIT_BLADE)
-                            .collider(longSpear ? LONG_SPEAR_COLLIDER
+                            .collider(heavyMace ? ColliderPreset.GREATSWORD
+                                    : mace ? ColliderPreset.TOOLS : longSpear ? LONG_SPEAR_COLLIDER
                                     : name.startsWith("short_spear") ? new SpearCollider(3)
                                     : ColliderPreset.SPEAR)
                             .addConditionals(preset)
                             .canBePlacedOffhand(false)
-                            .addMoveset(Styles.ONE_HAND, preset);
+                            .addMoveset(defaultStyle, preset);
                     if (useBladeType) {
                         weapon.addConditionals(slashPreset).addMoveset(Styles.TWO_HAND, slashPreset);
                     }
@@ -138,8 +186,36 @@ public final class EpicFightThrustTest {
                 }));
     }
 
+    private static ComboAttackAnimation maceComboLink(AnimationAccessor<ComboAttackAnimation> id,
+            AnimationAccessor<? extends AttackAnimation> original, String path, float blend, float damage) {
+        var phases = java.util.Arrays.stream(original.get().phases).map(source -> {
+            var phase = new AttackAnimation.Phase(source.start, source.antic, source.preDelay,
+                    source.contact, source.recovery, source.end, source.noStateBind, source.hand, source.colliders) {
+                @Override
+                public java.util.List<net.minecraft.world.entity.Entity> getCollidingEntities(
+                        LivingEntityPatch<?> patch, AttackAnimation attack, float previous, float elapsed, float speed) {
+                    return addAimedHits(patch, super.getCollidingEntities(patch, attack, previous, elapsed, speed), 2.0);
+                }
+            };
+            phase.addProperties(source.getPropertyEntries());
+            if (damage != 1.0F) {
+                phase.addProperty(AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(damage));
+            }
+            return phase;
+        }).toArray(AttackAnimation.Phase[]::new);
+        var animation = new ComboAttackAnimation(blend, id, Armatures.BIPED, phases);
+        animation.setResourceLocation("epicfight", path);
+        return animation;
+    }
     private static void registerAnimations(AnimationRegistryEvent event) {
         event.newBuilder(BlacksmithMod.MODID, builder -> {
+            HeavyMaceChargeSkill.registerLanding(builder);
+            maceFirstAttack = builder.nextAccessor("biped/combat/mace_tool_auto1", id ->
+                    maceComboLink(id, Animations.TOOL_AUTO1, "biped/combat/sword_auto1", 0.13F, 1.0F));
+            maceSecondAttack = builder.nextAccessor("biped/combat/mace_sword_auto1", id ->
+                    maceComboLink(id, Animations.SWORD_AUTO1, "biped/combat/sword_auto1", 0.13F, 1.0F));
+            maceThirdAttack = builder.nextAccessor("biped/combat/mace_mob_onehand1", id ->
+                    maceComboLink(id, Animations.BIPED_MOB_ONEHAND1, "biped/combat/mob_onehand1", 0.30F, 1.1F));
             longSpearSweep = builder.nextAccessor("biped/combat/long_spear_hold_sweep", id -> {
                 var attack = new AttackAnimation(0.10F, id, Armatures.BIPED,
                         longSpearSweepPhase(0.0F, 0.15F, 0.25F, 0.475F)
@@ -287,7 +363,11 @@ public final class EpicFightThrustTest {
 
     private static java.util.List<net.minecraft.world.entity.Entity> addAimedSpearHits(
             LivingEntityPatch<?> patch, java.util.List<net.minecraft.world.entity.Entity> existing) {
-        double reach = spearReach(patch);
+        return addAimedHits(patch, existing, spearReach(patch));
+    }
+
+    private static java.util.List<net.minecraft.world.entity.Entity> addAimedHits(
+            LivingEntityPatch<?> patch, java.util.List<net.minecraft.world.entity.Entity> existing, double reach) {
         if (reach <= 0) return existing;
 
         var attacker = patch.getOriginal();

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -53,16 +54,50 @@ public final class DaggerCombat {
     }
 
     @SubscribeEvent
-    public static void addSpearReach(ItemAttributeModifierEvent event) {
-        if (!event.getItemStack().is(BlueprintTable.LONG_SPEAR.get())) return;
+    public static void addWeaponReach(ItemAttributeModifierEvent event) {
+        var stack = event.getItemStack();
+        double reach = stack.is(BlueprintTable.LONG_SPEAR.get()) ? 5 : meleeReach(stack);
+        if (reach == 0 || reach == 3) return;
         event.addModifier(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(
-                ResourceLocation.fromNamespaceAndPath(BlacksmithMod.MODID, "long_spear_reach"),
-                2.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+                ResourceLocation.fromNamespaceAndPath(BlacksmithMod.MODID, "weapon_reach"),
+                reach - 3, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+    }
+
+    private static double meleeReach(ItemStack stack) {
+        if (stack.is(BlueprintTable.CLASSIC_DAGGER.get())) return 1;
+        if (stack.is(BlueprintTable.SHORT_SWORD.get())) return 1.5;
+        if (stack.is(BlueprintTable.MACE.get())) return 2;
+        if (stack.is(BlueprintTable.TWO_HANDED_MACE.get())) return 3;
+        if (stack.is(BlueprintTable.LONG_SWORD.get())) return 3;
+        if (stack.is(BlueprintTable.GREAT_SWORD.get())) return 4;
+        if (stack.is(BlueprintTable.ULTRA_GREAT_SWORD.get())) return 5;
+        return 0;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void limitMeleeReach(LivingIncomingDamageEvent event) {
+        var player = directMeleeAttacker(event.getSource());
+        if (player == null || player.level().isClientSide) return;
+        double reach = meleeReach(player.getMainHandItem());
+        if (reach > 0 && hitDistance(player, event.getEntity()) > reach) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void applyMaceHoldDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource().getEntity() instanceof Player player
+                && !player.level().isClientSide
+                && player.getMainHandItem().is(BlueprintTable.MACE.get())
+                && ModList.get().isLoaded("epicfight")
+                && EpicFightThrustTest.isMaceHold(event.getSource())) {
+            event.setAmount(event.getAmount() * 1.5F);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void applySpearDistance(LivingIncomingDamageEvent event) {
-        var player = directSpearAttacker(event.getSource());
+        var player = directMeleeAttacker(event.getSource());
         if (player == null || player.level().isClientSide) return;
         double reach = spearReach(player);
         if (reach == 0) return;
@@ -83,7 +118,7 @@ public final class DaggerCombat {
 
     @SubscribeEvent
     public static void pushWithSpear(LivingDamageEvent.Post event) {
-        var player = directSpearAttacker(event.getSource());
+        var player = directMeleeAttacker(event.getSource());
         if (player == null || player.level().isClientSide || event.getNewDamage() <= 0) return;
         double reach = spearReach(player);
         var target = event.getEntity();
@@ -106,7 +141,7 @@ public final class DaggerCombat {
                 && source.getDirectEntity() == player ? player : null;
     }
 
-    private static Player directSpearAttacker(DamageSource source) {
+    private static Player directMeleeAttacker(DamageSource source) {
         if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player) return null;
         return source.is(DamageTypes.PLAYER_ATTACK)
                 || (ModList.get().isLoaded("epicfight") && EpicFightThrustTest.isEpicFightDamage(source))

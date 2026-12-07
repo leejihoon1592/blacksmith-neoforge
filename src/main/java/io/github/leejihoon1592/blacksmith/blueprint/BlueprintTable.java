@@ -107,6 +107,14 @@ public final class BlueprintTable {
     static final DeferredHolder<Item, Item> ULTRA_GREAT_SWORD = BlacksmithMod.ITEMS.register(
             "ultra_great_sword", BlueprintTable::forgedWeapon);
 
+    static final DeferredHolder<Item, Item> TWO_HANDED_MACE_HEAD = BlacksmithMod.ITEMS.register(
+            "two_handed_mace_head", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> TWO_HANDED_MACE = BlacksmithMod.ITEMS.register(
+            "two_handed_mace", BlueprintTable::forgedWeapon);
+    static final DeferredHolder<Item, Item> MACE_HEAD = BlacksmithMod.ITEMS.register(
+            "mace_head", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> MACE = BlacksmithMod.ITEMS.register(
+            "mace", BlueprintTable::forgedWeapon);
     static final DeferredHolder<Item, Item> SHORT_SPEAR_BLADE = BlacksmithMod.ITEMS.register(
             "short_spear_blade", () -> new ForgedBladeItem(new Item.Properties()));
     static final DeferredHolder<Item, Item> SHORT_SPEAR_GRIP = BlacksmithMod.ITEMS.register(

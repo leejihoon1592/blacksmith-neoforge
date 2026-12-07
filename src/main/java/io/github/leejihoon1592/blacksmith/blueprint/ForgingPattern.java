@@ -31,8 +31,8 @@ final class ForgingPattern {
         shape = normalize(mask);
         int mirrored = 0;
         String[] path = model.getPath().split("/");
-        boolean spearPattern = DaggerStyle.isSpear(path[1]);
-        if (spearPattern || this.model.startsWith("blacksmith:blueprints/long_sword/pommel/")
+        boolean polearmPattern = DaggerStyle.isSpear(path[1]) || (path[1].equals("mace") || path[1].equals("two_handed_mace"));
+        if (polearmPattern || this.model.startsWith("blacksmith:blueprints/long_sword/pommel/")
                 || this.model.startsWith("blacksmith:blueprints/great_sword/pommel/")
                 || this.model.startsWith("blacksmith:blueprints/ultra_great_sword/guard/")) {
             for (int slot = 0; slot < required.length; slot++) {

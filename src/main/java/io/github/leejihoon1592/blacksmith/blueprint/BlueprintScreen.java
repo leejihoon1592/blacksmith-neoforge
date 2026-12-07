@@ -138,7 +138,9 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     }
 
     private static String familyOf(BlueprintModels.Entry entry) {
-        return DaggerStyle.isSpear(entry.category()) ? "spear" : "sword";
+        if (DaggerStyle.isSpear(entry.category())) return "spear";
+        if (entry.category().equals("mace") || entry.category().equals("two_handed_mace")) return "mace";
+        return "sword";
     }
 
     private void scroll(int direction) {
@@ -150,10 +152,14 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         String query = search.getValue().strip().toLowerCase(Locale.ROOT);
         visibleEntries = source == null ? List.of("builtin", "custom")
                 : choosingAttackType() ? List.of("slash", "thrust")
+                : "builtin".equals(source) && "mace".equals(family) && category == null
+                ? List.of("mace", "two_handed_mace").stream()
+                    .filter(id -> matchesSearch(id, query))
+                    .toList()
                 : BlueprintModels.entries().stream().filter(this::inFolder)
                 .map(this::folderEntryId)
                 .distinct()
-                .filter(id -> id.contains(query) || optionName(id).getString().toLowerCase(Locale.ROOT).contains(query))
+                .filter(id -> matchesSearch(id, query))
                 .toList();
         if (source != null && (family == null || family.equals("spear") && category == null)) {
             visibleEntries = visibleEntries.stream().sorted(java.util.Comparator.reverseOrder()).toList();
@@ -176,6 +182,10 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         root.active = source != null;
         up.active = offset > 0;
         down.active = offset + ROWS < visibleEntries.size();
+    }
+
+    private boolean matchesSearch(String id, String query) {
+        return id.contains(query) || optionName(id).getString().toLowerCase(Locale.ROOT).contains(query);
     }
 
     private String folderEntryId(BlueprintModels.Entry entry) {
@@ -215,7 +225,7 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
             graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xff554634);
             graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xff97876b);
         }
-        if (selected != null && (CustomBlueprints.isCustom(selected.variant()) || DaggerStyle.isSpear(selected.category()))) {
+        if (selected != null && (CustomBlueprints.isCustom(selected.variant()) || DaggerStyle.isSpear(selected.category()) || familyOf(selected).equals("mace"))) {
             String id = selected.model().id().toString();
             var item = DaggerStyle.forgedPart(id);
             if (item != null) {

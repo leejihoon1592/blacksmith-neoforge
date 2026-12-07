@@ -28,6 +28,21 @@ public final class ForgingStrikeScreen extends AbstractContainerScreen<ForgingSt
     }
 
     @Override
+    protected void init() {
+        super.init();
+        GLFW.glfwSetInputMode(minecraft.getWindow().getWindow(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN);
+    }
+
+    @Override
+    public void removed() {
+        long window = minecraft.getWindow().getWindow();
+        if (GLFW.glfwGetInputMode(window, GLFW.GLFW_CURSOR) == GLFW.GLFW_CURSOR_HIDDEN) {
+            GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
+        }
+        super.removed();
+    }
+
+    @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if (started == 0) started = System.nanoTime();
         double elapsed = stopped >= 0 ? stopped : elapsed();

@@ -23,6 +23,8 @@ public final class DaggerStats {
                                  boolean fixedCriticalChance) {}
 
     private static WeaponFormula formula(ItemStack weapon, ItemStack blade) {
+        if (weapon.is(BlueprintTable.TWO_HANDED_MACE.get())) return new WeaponFormula(12, 1.0, 10, -0.10, 1.5, 0, false);
+        if (weapon.is(BlueprintTable.MACE.get())) return new WeaponFormula(7, 1.35, 6, 0.10, 1.5, 0, false);
         if (weapon.is(BlueprintTable.SHORT_SPEAR.get())) return new WeaponFormula(5, 1.35, 7, -0.04, 1.5, 0.10, false);
         if (weapon.is(BlueprintTable.LONG_SPEAR.get())) return new WeaponFormula(10, 1.0, 7, -0.05, 1.5, 0, false);
         return switch (DaggerStyle.partCategory(blade)) {
@@ -37,7 +39,10 @@ public final class DaggerStats {
 
     static void apply(ItemStack result, List<ItemStack> parts, int grade) {
         var formula = formula(result, parts.getFirst());
-        boolean spear = DaggerStyle.isSpear(DaggerStyle.partCategory(parts.getFirst()));
+        int formulaVersion = formulaVersion(result);
+        boolean heavyMace = result.is(BlueprintTable.TWO_HANDED_MACE.get());
+        boolean usePartCountsForCritical = heavyMace || result.is(BlueprintTable.MACE.get())
+                || result.is(BlueprintTable.SHORT_SPEAR.get()) || result.is(BlueprintTable.LONG_SPEAR.get());
         double attack = formula.attack;
         double weight = 0;
         double fittingHardness = 0;
@@ -49,6 +54,7 @@ public final class DaggerStats {
         for (int slot = 0; slot < parts.size(); slot++) {
             if (parts.get(slot).isEmpty()) continue;
             int count = DaggerStyle.ingotCount(parts.get(slot), slot);
+            if (heavyMace && slot != 0) count += slot == 3 ? 2 : 1;
             var material = ForgedBladeItem.material(parts.get(slot));
             double polish = material.contains("Polish") ? material.getDouble("Polish") : 5;
             double hardness = material.contains("Hardness") ? material.getDouble("Hardness") : 5;
@@ -66,8 +72,8 @@ public final class DaggerStats {
         }
         double delta = weight - (bladeIngots + fittingIngots) * 1.2;
         double speed = Math.clamp(formula.speed - delta * 0.07, 0.3, 2.8);
-        int criticalBladeIngots = spear ? bladeIngots : formula.criticalBladeIngots;
-        int criticalFittingIngots = spear ? fittingIngots : 2;
+        int criticalBladeIngots = usePartCountsForCritical ? bladeIngots : formula.criticalBladeIngots;
+        int criticalFittingIngots = usePartCountsForCritical ? fittingIngots : 2;
         double criticalStrength = (criticalBladeIngots * bladeHardness
                 + criticalFittingIngots * fittingHardness / fittingIngots) * 0.1;
         double criticalDelta = criticalBladeIngots * bladeWeight
@@ -94,7 +100,7 @@ public final class DaggerStats {
         double totalWeight = weight;
         CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> {
             tag.putInt("ForgingStatPercent", qualityPercent);
-            tag.putInt("WeaponFormulaVersion", spear ? 2 : 1);
+            tag.putInt("WeaponFormulaVersion", formulaVersion);
             tag.putDouble("WeaponWeight", totalWeight);
             tag.putDouble("CriticalChance", Math.clamp(criticalChance, 0, 1));
             tag.putDouble("CriticalMultiplier", criticalMultiplier * quality);
@@ -102,10 +108,17 @@ public final class DaggerStats {
         });
     }
 
+    private static int formulaVersion(ItemStack weapon) {
+        if (weapon.is(BlueprintTable.TWO_HANDED_MACE.get())) return 4;
+        if (weapon.is(BlueprintTable.MACE.get())) return 3;
+        return (weapon.is(BlueprintTable.SHORT_SPEAR.get()) || weapon.is(BlueprintTable.LONG_SPEAR.get())
+                || weapon.is(BlueprintTable.ULTRA_GREAT_SWORD.get())) ? 2 : 1;
+    }
+
     static void updateLegacyStats(ItemStack stack) {
         var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        boolean spear = stack.is(BlueprintTable.SHORT_SPEAR.get()) || stack.is(BlueprintTable.LONG_SPEAR.get());
-        if (data.getInt("WeaponFormulaVersion") >= (spear ? 2 : 1) || !data.contains("ForgingGrade")) return;
+        if (data.getInt("WeaponFormulaVersion") >= formulaVersion(stack)
+                || !data.contains("ForgingGrade")) return;
         var contents = stack.getOrDefault(DataComponents.CONTAINER,
                 net.minecraft.world.item.component.ItemContainerContents.EMPTY);
         var parts = contents.stream().toList();
@@ -143,7 +156,8 @@ public final class DaggerStats {
         if (!data.contains("CriticalChance") || !data.contains("CriticalMultiplier")) return null;
         return new CombatStats(Math.clamp(data.getDouble("CriticalChance"), 0, 1),
                 data.getDouble("CriticalMultiplier"),
-                data.contains("DamageBonus") ? data.getDouble("DamageBonus") : DAMAGE_BONUS);
+                stack.is(BlueprintTable.MACE.get()) ? 0
+                        : data.contains("DamageBonus") ? data.getDouble("DamageBonus") : DAMAGE_BONUS);
     }
 
     record CombatStats(double criticalChance, double criticalMultiplier, double damageBonus) {}
