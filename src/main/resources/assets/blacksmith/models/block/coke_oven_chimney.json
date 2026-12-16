@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "blacksmith:block/refractory_bricks",
+    "bottom": "blacksmith:block/coke_oven_chimney_top",
+    "top": "blacksmith:block/coke_oven_chimney_top"
+  }
+}

@@ -1,10 +1,12 @@
 package io.github.leejihoon1592.blacksmith.blueprint;
 
+import io.github.leejihoon1592.blacksmith.BlacksmithMod;
 import io.github.leejihoon1592.blacksmith.item.ForgedBladeItem;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -22,6 +24,19 @@ public final class DaggerStats {
                                  double criticalChance, double criticalMultiplier, double damageBonus,
                                  boolean fixedCriticalChance) {}
 
+    // Sheet2 rows 9–10, 11–12, and 31–32.
+    private record AxeFormula(WeaponFormula weapon, int headIngots) {}
+
+    private static AxeFormula axeFormula(ItemStack weapon) {
+        var id = BuiltInRegistries.ITEM.getKey(weapon.getItem());
+        if (!id.getNamespace().equals(BlacksmithMod.MODID)) return null;
+        return switch (id.getPath()) {
+            case "one_handed_axe" -> new AxeFormula(new WeaponFormula(8, 1.23, 7, 0.15, 1.5, 0.10, false), 7);
+            case "two_handed_axe" -> new AxeFormula(new WeaponFormula(12, 0.75, 11, -0.10, 1.5, 0, false), 11);
+            default -> null;
+        };
+    }
+
     private static WeaponFormula formula(ItemStack weapon, ItemStack blade) {
         if (weapon.is(BlueprintTable.TWO_HANDED_MACE.get())) return new WeaponFormula(12, 1.0, 10, -0.10, 1.5, 0, false);
         if (weapon.is(BlueprintTable.MACE.get())) return new WeaponFormula(7, 1.35, 6, 0.10, 1.5, 0, false);
@@ -38,10 +53,12 @@ public final class DaggerStats {
     }
 
     static void apply(ItemStack result, List<ItemStack> parts, int grade) {
-        var formula = formula(result, parts.getFirst());
+        var axe = axeFormula(result);
+        var formula = axe == null ? formula(result, parts.getFirst()) : axe.weapon;
         int formulaVersion = formulaVersion(result);
         boolean heavyMace = result.is(BlueprintTable.TWO_HANDED_MACE.get());
-        boolean usePartCountsForCritical = heavyMace || result.is(BlueprintTable.MACE.get())
+        boolean heavyAxe = axe != null && BuiltInRegistries.ITEM.getKey(result.getItem()).getPath().equals("two_handed_axe");
+        boolean usePartCountsForCritical = axe != null || heavyMace || result.is(BlueprintTable.MACE.get())
                 || result.is(BlueprintTable.SHORT_SPEAR.get()) || result.is(BlueprintTable.LONG_SPEAR.get());
         double attack = formula.attack;
         double weight = 0;
@@ -49,12 +66,13 @@ public final class DaggerStats {
         double fittingWeight = 0;
         double bladeHardness = 0;
         double bladeWeight = 0;
-        int bladeIngots = DaggerStyle.ingotCount(parts.getFirst(), 0);
+        int bladeIngots = axe == null ? DaggerStyle.ingotCount(parts.getFirst(), 0) : axe.headIngots;
         int fittingIngots = 0;
         for (int slot = 0; slot < parts.size(); slot++) {
             if (parts.get(slot).isEmpty()) continue;
-            int count = DaggerStyle.ingotCount(parts.get(slot), slot);
-            if (heavyMace && slot != 0) count += slot == 3 ? 2 : 1;
+            int count = axe == null ? DaggerStyle.ingotCount(parts.get(slot), slot)
+                    : slot == 0 ? bladeIngots : 4;
+            if ((heavyMace || heavyAxe) && slot != 0) count += slot == 3 ? 2 : 1;
             var material = ForgedBladeItem.material(parts.get(slot));
             double polish = material.contains("Polish") ? material.getDouble("Polish") : 5;
             double hardness = material.contains("Hardness") ? material.getDouble("Hardness") : 5;
@@ -70,14 +88,15 @@ public final class DaggerStats {
                 fittingWeight += count * ingotWeight;
             }
         }
+        double fittingDivisor = Math.max(1, fittingIngots);
         double delta = weight - (bladeIngots + fittingIngots) * 1.2;
         double speed = Math.clamp(formula.speed - delta * 0.07, 0.3, 2.8);
         int criticalBladeIngots = usePartCountsForCritical ? bladeIngots : formula.criticalBladeIngots;
         int criticalFittingIngots = usePartCountsForCritical ? fittingIngots : 2;
         double criticalStrength = (criticalBladeIngots * bladeHardness
-                + criticalFittingIngots * fittingHardness / fittingIngots) * 0.1;
+                + criticalFittingIngots * fittingHardness / fittingDivisor) * 0.1;
         double criticalDelta = criticalBladeIngots * bladeWeight
-                + criticalFittingIngots * fittingWeight / fittingIngots
+                + criticalFittingIngots * fittingWeight / fittingDivisor
                 - (criticalBladeIngots + criticalFittingIngots) * 1.2;
         double criticalChance = formula.criticalChance + (formula.fixedCriticalChance ? 0
                 : Math.min(0.6, criticalStrength * 0.0045 - criticalDelta * 0.025));
@@ -109,6 +128,8 @@ public final class DaggerStats {
     }
 
     private static int formulaVersion(ItemStack weapon) {
+        var axe = axeFormula(weapon);
+        if (axe != null) return axe.headIngots == 11 ? 4 : 3;
         if (weapon.is(BlueprintTable.TWO_HANDED_MACE.get())) return 4;
         if (weapon.is(BlueprintTable.MACE.get())) return 3;
         return (weapon.is(BlueprintTable.SHORT_SPEAR.get()) || weapon.is(BlueprintTable.LONG_SPEAR.get())

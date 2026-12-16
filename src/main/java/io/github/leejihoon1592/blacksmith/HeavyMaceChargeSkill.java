@@ -42,6 +42,8 @@ final class HeavyMaceChargeSkill extends WeaponInnateSkill implements Chargeable
     private static final double DAMAGE_BONUS_PER_SEGMENT = 0.02;
     private static final ResourceLocation HAMMER = ResourceLocation.fromNamespaceAndPath(
             BlacksmithMod.MODID, "two_handed_mace");
+    private static final ResourceLocation AXE = ResourceLocation.fromNamespaceAndPath(
+            BlacksmithMod.MODID, "two_handed_axe");
     private static final Map<ServerPlayer, Leap> LEAPS = new WeakHashMap<>();
     private static final Map<ServerPlayer, Integer> LANDING_CHARGES = new WeakHashMap<>();
     private static AnimationAccessor<ActionAnimation> landing;
@@ -81,7 +83,7 @@ final class HeavyMaceChargeSkill extends WeaponInnateSkill implements Chargeable
                     (AnimationEvent.E0) (patch, clip, parameters) -> {
                         if (!(patch.getOriginal() instanceof ServerPlayer player)) return;
                         Integer charge = LANDING_CHARGES.remove(player);
-                        if (charge != null && player.isAlive() && holdingHammer(player)) slam(player, charge);
+                        if (charge != null && player.isAlive() && holdingSupportedWeapon(player)) slam(player, charge);
                     }, AnimationEvent.Side.SERVER));
             return animation;
         });
@@ -92,7 +94,7 @@ final class HeavyMaceChargeSkill extends WeaponInnateSkill implements Chargeable
         var patch = container.getExecutor();
         int distance = segments(patch.getAccumulatedChargeTicks());
         if (patch.getOriginal() instanceof ServerPlayer player && distance > 0 && player.onGround()
-                && holdingHammer(player) && !LEAPS.containsKey(player)) {
+                && holdingSupportedWeapon(player) && !LEAPS.containsKey(player)) {
             LANDING_CHARGES.remove(player);
             Vec3 aim = Vec3.directionFromRotation(0, player.getYRot());
             var leap = new Leap(player.position(), aim, distance, player.tickCount, player.serverLevel());
@@ -107,13 +109,14 @@ final class HeavyMaceChargeSkill extends WeaponInnateSkill implements Chargeable
         return Math.clamp(ticks / TICKS_PER_SEGMENT, 0, SEGMENTS);
     }
 
-    private static boolean holdingHammer(ServerPlayer player) {
-        return HAMMER.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()));
+    private static boolean holdingSupportedWeapon(ServerPlayer player) {
+        var weapon = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem());
+        return HAMMER.equals(weapon) || AXE.equals(weapon);
     }
 
     static void useLandingDamage(LivingIncomingDamageEvent event) {
         if (event.getSource() instanceof EpicFightDamageSource source
-                && source.getEntity() instanceof ServerPlayer player && holdingHammer(player)
+                && source.getEntity() instanceof ServerPlayer player && holdingSupportedWeapon(player)
                 && Animations.BIPED_MOB_SWORD_DUAL3.equals(source.getAnimation())) {
             event.setCanceled(true);
         }
@@ -124,7 +127,7 @@ final class HeavyMaceChargeSkill extends WeaponInnateSkill implements Chargeable
         Leap leap = LEAPS.get(player);
         if (leap == null) return;
         int elapsed = player.tickCount - leap.startTick();
-        if (!player.isAlive() || player.serverLevel() != leap.level() || !holdingHammer(player)
+        if (!player.isAlive() || player.serverLevel() != leap.level() || !holdingSupportedWeapon(player)
                 || player.isInWater() || elapsed > 40) {
             LEAPS.remove(player);
             return;

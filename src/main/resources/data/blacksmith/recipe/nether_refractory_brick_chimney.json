@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "B B",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "blacksmith:nether_refractory_brick"
+    }
+  },
+  "result": {
+    "id": "blacksmith:nether_refractory_brick_chimney",
+    "count": 1
+  }
+}

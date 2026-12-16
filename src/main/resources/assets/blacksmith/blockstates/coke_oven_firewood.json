@@ -1,0 +1,84 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "amount": "1|2|3|4|5|6|7|8|9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_1"
+      }
+    },
+    {
+      "when": {
+        "amount": "2|3|4|5|6|7|8|9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_2"
+      }
+    },
+    {
+      "when": {
+        "amount": "3|4|5|6|7|8|9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_3"
+      }
+    },
+    {
+      "when": {
+        "amount": "4|5|6|7|8|9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_4"
+      }
+    },
+    {
+      "when": {
+        "amount": "5|6|7|8|9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_5"
+      }
+    },
+    {
+      "when": {
+        "amount": "6|7|8|9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_6"
+      }
+    },
+    {
+      "when": {
+        "amount": "7|8|9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_7"
+      }
+    },
+    {
+      "when": {
+        "amount": "8|9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_8"
+      }
+    },
+    {
+      "when": {
+        "amount": "9"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_log_9"
+      }
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": {
+        "model": "blacksmith:block/coke_oven_firewood_lit"
+      }
+    }
+  ]
+}

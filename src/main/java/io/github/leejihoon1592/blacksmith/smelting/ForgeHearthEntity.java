@@ -35,6 +35,9 @@ final class ForgeHearthEntity extends BlockEntity {
     int burnTicks() { return burnTicks; }
 
     static void serverTick(Level level, BlockPos pos, BlockState state, ForgeHearthEntity hearth) {
+        if (hearth.burnTicks == 0 && hearth.temperature == ForgeHeat.AMBIENT
+                && !state.getValue(ForgeHearthBlock.LIT) && hearth.contents.isEmpty()) return;
+
         int previousTemperature = hearth.temperature;
         int previousBurn = hearth.burnTicks;
         if (hearth.burnTicks > 0) hearth.burnTicks--;

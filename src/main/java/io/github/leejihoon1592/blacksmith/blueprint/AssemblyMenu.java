@@ -25,6 +25,8 @@ final class AssemblyMenu extends AbstractContainerMenu {
     static final int LONG_SPEAR = 4;
     static final int MACE = 5;
     static final int TWO_HANDED_MACE = 6;
+    static final int ONE_HANDED_AXE = 7;
+    static final int TWO_HANDED_AXE = 8;
     static final int PANEL_WIDTH = 122;
     private static final int PARTS = 4;
     private static final String RECOVERED_WEAR = "RecoveredWeaponWear";
@@ -118,7 +120,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
             mode.set(id);
             return true;
         }
-        if (id < SWORD || id > TWO_HANDED_MACE || !canSelectFamily()) return false;
+        if (id < SWORD || id > TWO_HANDED_AXE || !canSelectFamily()) return false;
         family.set(id);
         return true;
     }
@@ -132,15 +134,11 @@ final class AssemblyMenu extends AbstractContainerMenu {
     }
 
     boolean showsPart(int index) {
-        return index != 1 || (family() != SHORT_SPEAR && family() != MACE);
+        return AssemblyFamily.byId(family()).showsPart(index);
     }
 
     private static int weaponFamily(ItemStack weapon) {
-        if (weapon.is(BlueprintTable.TWO_HANDED_MACE.get())) return TWO_HANDED_MACE;
-        if (weapon.is(BlueprintTable.MACE.get())) return MACE;
-        if (weapon.is(BlueprintTable.SHORT_SPEAR.get())) return SHORT_SPEAR;
-        if (weapon.is(BlueprintTable.LONG_SPEAR.get())) return LONG_SPEAR;
-        return SWORD;
+        return AssemblyFamily.ofWeapon(weapon).id;
     }
 
     private static String partGroup(ItemStack stack) {
@@ -225,21 +223,19 @@ final class AssemblyMenu extends AbstractContainerMenu {
         var contents = weapon.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         var stored = NonNullList.withSize(PARTS, ItemStack.EMPTY);
         contents.copyInto(stored);
+        var family = AssemblyFamily.ofWeapon(weapon);
         String category = partGroup(stored.getFirst());
         for (int i = 0; i < PARTS; i++) {
             ItemStack part = stored.get(i);
-            if (i == 1 && weaponFamily(weapon) != SWORD && weaponFamily(weapon) != TWO_HANDED_MACE && part.isEmpty()) continue;
+            if (part.isEmpty() && family.allowsEmptyStoredPart(i)) continue;
             if (part.getCount() != 1 || !isAssemblyPart(i, part)
-                    || !matchesFamily(weaponFamily(weapon), i, part, category)) return List.of();
+                    || !family.acceptsGroup(i, partGroup(part), category)) return List.of();
         }
         return stored;
     }
 
     private static boolean matchesFamily(int family, int index, ItemStack stack, String category) {
-        String group = partGroup(stack);
-        if (family == TWO_HANDED_MACE) return index == 0 ? group.equals("two_handed_mace") : group.equals("spear");
-        if (family == MACE) return index == 0 ? group.equals("mace") : index != 1 && group.equals("spear");
-        return group.equals(category);
+        return AssemblyFamily.byId(family).acceptsGroup(index, partGroup(stack), category);
     }
 
     private boolean isAssemblyPart(int index, ItemStack stack) {
@@ -257,9 +253,10 @@ final class AssemblyMenu extends AbstractContainerMenu {
             @Override public boolean mayPickup(Player player) { return isActive(); }
             @Override public boolean mayPlace(ItemStack stack) {
                 if (!isActive() || !isAssemblyPart(index, stack)) return false;
-                if (family() == MACE || family() == TWO_HANDED_MACE) return matchesFamily(family(), index, stack, "");
+                var definition = AssemblyFamily.byId(family());
                 String group = partGroup(stack);
-                if (group.equals("two_handed_mace") || group.equals("mace") || group.equals("spear") != (family() != SWORD)) return false;
+                if (definition.usesSharedSpearFittings()) return definition.acceptsGroup(index, group, "");
+                if (!definition.acceptsInputGroup(group)) return false;
                 for (int i = 0; i < PARTS; i++) {
                     ItemStack other = parts.getItem(i);
                     if (i != index && !other.isEmpty()
@@ -275,6 +272,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
         if (container != parts) return;
         access.execute((level, pos) -> {
             if (level.isClientSide) return;
+            var definition = AssemblyFamily.byId(family());
             String category = partGroup(parts.getItem(0));
             List<ItemStack> components = new ArrayList<>(PARTS);
             for (int i = 0; i < PARTS; i++) {
@@ -289,13 +287,7 @@ final class AssemblyMenu extends AbstractContainerMenu {
                 }
                 components.add(part);
             }
-            var weapon = switch (family()) {
-                case MACE -> BlueprintTable.MACE.get();
-                case TWO_HANDED_MACE -> BlueprintTable.TWO_HANDED_MACE.get();
-                case SHORT_SPEAR -> BlueprintTable.SHORT_SPEAR.get();
-                case LONG_SPEAR -> BlueprintTable.LONG_SPEAR.get();
-                default -> DaggerStyle.weaponForPart(components.getFirst());
-            };
+            var weapon = definition.result(components.getFirst());
             ItemStack result = new ItemStack(weapon);
             applyParts(result, components);
             output.setItem(0, result);

@@ -3,7 +3,12 @@ package io.github.leejihoon1592.blacksmith.alloy;
 import io.github.leejihoon1592.blacksmith.BlacksmithMod;
 import io.github.leejihoon1592.blacksmith.building.WoodBuildingBlocks;
 import io.github.leejihoon1592.blacksmith.material.MetalIngots;
+import io.github.leejihoon1592.blacksmith.smelting.SmeltingBlocks;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleMenuProvider;
@@ -27,6 +32,28 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 @EventBusSubscriber(modid = BlacksmithMod.MODID)
 public final class AlloyTrial {
+    public static void onStructureBlockChanged(Level level, BlockPos pos, BlockState before, BlockState after) {
+        if (!isStructurePart(before) && !isStructurePart(after)) return;
+
+        var candidate = new BlockPos.MutableBlockPos();
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    candidate.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+                    if (level.hasChunkAt(candidate) && level.getBlockState(candidate).is(FURNACE.get())
+                            && level.getBlockEntity(candidate) instanceof AlloyFurnaceEntity furnace) {
+                        furnace.structurePartChanged(pos);
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean isStructurePart(BlockState state) {
+        return state.is(Blocks.BRICKS) || state.is(CRUCIBLE.get())
+                || state.is(SmeltingBlocks.BELLOWS_INLET.get()) || state.is(SmeltingBlocks.FIREBOX.get());
+    }
+
     public static final DeferredHolder<Item, Item> ALLOY_INGOT = BlacksmithMod.ITEMS.register(
             "alloy_ingot", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> ALLOY_BLOCK = BlacksmithMod.ITEMS.register(

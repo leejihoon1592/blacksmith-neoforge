@@ -46,6 +46,7 @@ public final class DaggerModels {
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         for (DaggerStyle style : DaggerStyle.values()) {
+            if (style.category().equals("axe")) continue;
             if (hasFirstPersonBlade(style)) {
                 event.register(model("dagger_assembled", style, "blade_first_person"));
             }
@@ -67,7 +68,7 @@ public final class DaggerModels {
             String part = DaggerStyle.PART_NAMES.get(i);
             var itemIds = new ArrayList<>(List.of(PART_ITEMS.get(i), SHORT_SWORD_PART_ITEMS.get(i),
                     LONG_SWORD_PART_ITEMS.get(i), GREAT_SWORD_PART_ITEMS.get(i), ULTRA_GREAT_SWORD_PART_ITEMS.get(i)));
-            if (part.equals("blade")) itemIds.addAll(List.of("mace_head", "two_handed_mace_head"));
+            if (part.equals("blade")) itemIds.addAll(List.of("mace_head", "two_handed_mace_head", "axe_head"));
             if (!part.equals("guard")) {
                 itemIds.add("short_spear_" + part);
                 itemIds.add("long_spear_" + part);
@@ -79,7 +80,7 @@ public final class DaggerModels {
                                         models.getOrDefault(model("dagger_parts", spearPreviewStyle(DaggerStyle.of(stack)), part), base))));
             }
         }
-        for (String item : List.of("classic_dagger", "short_sword", "long_sword", "great_sword", "ultra_great_sword", "short_spear", "long_spear", "mace", "two_handed_mace")) {
+        for (String item : List.of("classic_dagger", "short_sword", "long_sword", "great_sword", "ultra_great_sword", "short_spear", "long_spear", "mace", "two_handed_mace", "one_handed_axe", "two_handed_axe")) {
             models.computeIfPresent(ModelResourceLocation.inventory(id(item)), (key, base) -> new OverrideModel(base, stack -> {
                 var contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
                 var parts = contents.stream().toList();
@@ -87,18 +88,23 @@ public final class DaggerModels {
                         || parts.stream().allMatch(part -> DaggerStyle.of(part) == DaggerStyle.CLASSIC
                                 && CustomBlueprints.model(part, true) == null)) return base;
                 var pieces = new ArrayList<BakedModel>(parts.size());
+                boolean axe = item.equals("one_handed_axe");
                 boolean heavyMace = item.equals("two_handed_mace");
-                boolean twoShafts = (item.equals("long_spear") || heavyMace) && !parts.get(1).isEmpty();
+                boolean heavyAxe = item.equals("two_handed_axe");
+                boolean twoShafts = (item.equals("long_spear") || heavyMace || heavyAxe) && !parts.get(1).isEmpty();
                 for (int i = 0; i < parts.size(); i++) {
-                    if (i == 1 && (DaggerStyle.isSpear(item) || item.equals("mace")) && parts.get(i).isEmpty()) continue;
+                    if (i == 1 && (DaggerStyle.isSpear(item) || item.equals("mace") || axe) && parts.get(i).isEmpty()) continue;
                     boolean shaft = twoShafts && (i == 1 || i == 2);
                     String part = shaft ? "grip" : DaggerStyle.PART_NAMES.get(i);
                     var piece = resolvePart(models, parts.get(i), true,
                             models.get(model("dagger_assembled", DaggerStyle.of(parts.get(i)), part)));
                     if (piece == null) return base;
-                    if (heavyMace && i != 0) {
+                    if ((axe || heavyAxe) && i == 0) {
+                        piece = transformFitting(piece, i, heavyAxe ? 1.18F : 1,
+                                heavyAxe ? 1.42F : 1.02F, heavyAxe ? 1.18F : 1);
+                    } else if ((heavyMace || heavyAxe) && i != 0) {
                         piece = fitHeavyMaceFitting(piece, i, DaggerStyle.partCategory(parts.get(i)).equals("long_spear"));
-                    } else if (DaggerStyle.isSpear(item) || (item.equals("mace") && i != 0)) {
+                    } else if (DaggerStyle.isSpear(item) || ((item.equals("mace") || axe) && i != 0)) {
                         boolean sourceLong = DaggerStyle.partCategory(parts.get(i)).equals("long_spear");
                         boolean targetLong = item.equals("long_spear");
                         if (targetLong || sourceLong || i != 0) {
@@ -200,6 +206,11 @@ public final class DaggerModels {
 
     private static BakedModel resolvePart(java.util.Map<ModelResourceLocation, BakedModel> models,
                                           ItemStack stack, boolean assembled, BakedModel fallback) {
+        var style = DaggerStyle.of(stack);
+        if (style.category().equals("axe")) {
+            return models.getOrDefault(ModelResourceLocation.standalone(
+                    id("blueprints/axe/head/" + style.id.substring(4))), fallback);
+        }
         var custom = CustomBlueprints.model(stack, assembled);
         return custom == null ? fallback : models.getOrDefault(ModelResourceLocation.standalone(custom), fallback);
     }

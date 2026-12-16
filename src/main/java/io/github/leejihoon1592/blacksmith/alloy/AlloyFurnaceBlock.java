@@ -72,16 +72,17 @@ final class AlloyFurnaceBlock extends HorizontalDirectionalBlock implements Enti
                 }
                 return InteractionResult.CONSUME;
             }
-            Component problem = structureProblem(level, pos, front);
+            if (!(level.getBlockEntity(pos) instanceof AlloyFurnaceEntity furnace)) return InteractionResult.CONSUME;
+            Component problem = furnace.structureProblem(level);
             if (problem != null) {
                 player.displayClientMessage(problem, true);
-            } else if (level.getBlockEntity(pos) instanceof AlloyFurnaceEntity furnace) {
+            } else {
                 player.openMenu(new SimpleMenuProvider((id, inventory, viewer) ->
                         new AlloyTrialMenu(id, inventory, furnace, current ->
                                 current.distanceToSqr(pos.getCenter()) <= 64
                                         && level.getBlockEntity(pos) == furnace
                                         && level.getBlockState(pos).equals(state)
-                                        && structureProblem(level, pos, front) == null), getName()));
+                                        && furnace.structureProblem(level) == null), getName()));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -177,7 +178,7 @@ final class AlloyFurnaceBlock extends HorizontalDirectionalBlock implements Enti
                     if (inner) expected = AlloyTrial.CRUCIBLE.get();
                     else if (x == 0 && y == 0 && z == 0) expected = SmeltingBlocks.BELLOWS_INLET.get();
                     else if (x == 1 && y == 0 && z == 0) expected = SmeltingBlocks.FIREBOX.get();
-                    if (!level.getBlockState(pos).is(expected)) {
+                    if (!level.hasChunkAt(pos) || !level.getBlockState(pos).is(expected)) {
                         return Component.translatable("alloy.blacksmith.missing_part",
                                 expected.getName(), pos.getX(), pos.getY(), pos.getZ());
                     }

@@ -1,6 +1,7 @@
 package io.github.leejihoon1592.blacksmith.building;
 
 import io.github.leejihoon1592.blacksmith.BlacksmithMod;
+import io.github.leejihoon1592.blacksmith.coke.CokeOvenBlocks;
 import io.github.leejihoon1592.blacksmith.building.CornerWoodBlock.Form;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -9,11 +10,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public final class WoodBuildingBlocks {
     private static final List<DeferredHolder<Item, Item>> ITEMS = new ArrayList<>();
@@ -37,6 +42,15 @@ public final class WoodBuildingBlocks {
         addMaterial(items, "bamboo_mosaic", Blocks.BAMBOO_MOSAIC);
         addMaterial(items, "blackstone", Blocks.BLACKSTONE);
         addMaterial(items, "bricks", Blocks.BRICKS);
+        addMaterial(items, "refractory_bricks", CokeOvenBlocks::refractoryBricks);
+        items.add(registerBuildingBlock("refractory_brick_stairs", () -> {
+            Block base = CokeOvenBlocks.refractoryBricks();
+            return new StairBlock(base.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(base));
+        }));
+        items.add(registerBuildingBlock("refractory_brick_slab",
+                () -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(CokeOvenBlocks.refractoryBricks()))));
+        items.add(registerBuildingBlock("refractory_brick_fence",
+                () -> new FenceBlock(BlockBehaviour.Properties.ofFullCopy(CokeOvenBlocks.refractoryBricks()))));
         addMaterial(items, "cobbled_deepslate", Blocks.COBBLED_DEEPSLATE);
         addMaterial(items, "cobblestone", Blocks.COBBLESTONE);
         addMaterial(items, "cut_copper", Blocks.CUT_COPPER);
@@ -78,6 +92,7 @@ public final class WoodBuildingBlocks {
         addMaterial(items, "waxed_oxidized_cut_copper", Blocks.WAXED_OXIDIZED_CUT_COPPER);
         addMaterial(items, "waxed_weathered_cut_copper", Blocks.WAXED_WEATHERED_CUT_COPPER);
         addMaterial(items, "weathered_cut_copper", Blocks.WEATHERED_CUT_COPPER);
+        items.add(BuildingChimneyBlock.ITEM);
         BlacksmithMod.CREATIVE_MODE_TABS.register("building", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.blacksmith.building"))
                 .icon(() -> new ItemStack(items.getFirst().get()))
@@ -96,23 +111,36 @@ public final class WoodBuildingBlocks {
     }
 
     private static void addMaterial(List<DeferredHolder<Item, Item>> items, String id, Block base) {
+        addMaterial(items, id, () -> base);
+    }
+
+    private static void addMaterial(List<DeferredHolder<Item, Item>> items, String id, Supplier<Block> base) {
         items.add(registerMaterial(id + "_quarter", base, Form.QUARTER));
         items.add(registerMaterial(id + "_vertical_stairs", base, Form.VERTICAL_STAIR));
         items.add(registerMaterial(id + "_vertical_slab", base, Form.VERTICAL_SLAB));
     }
 
+    private static DeferredHolder<Item, Item> registerBuildingBlock(String id, Supplier<Block> factory) {
+        var block = BlacksmithMod.BLOCKS.register(id, factory);
+        return BlacksmithMod.ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()));
+    }
+
     private static DeferredHolder<Item, Item> registerMaterial(String id, Block base, Form form) {
+        return registerMaterial(id, () -> base, form);
+    }
+
+    private static DeferredHolder<Item, Item> registerMaterial(String id, Supplier<Block> base, Form form) {
         String name = switch (form) {
             case QUARTER -> "block.blacksmith.building.material_quarter";
             case VERTICAL_STAIR -> "block.blacksmith.building.material_stairs";
             case VERTICAL_SLAB -> "block.blacksmith.building.material_vertical_slab";
         };
         var block = BlacksmithMod.BLOCKS.register(id,
-                () -> new CornerWoodBlock(BlockBehaviour.Properties.ofFullCopy(base).noOcclusion(), form));
+                () -> new CornerWoodBlock(BlockBehaviour.Properties.ofFullCopy(base.get()).noOcclusion(), form));
         return BlacksmithMod.ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()) {
             @Override
             public Component getName(ItemStack stack) {
-                return Component.translatable(name, base.getName());
+                return Component.translatable(name, base.get().getName());
             }
         });
     }

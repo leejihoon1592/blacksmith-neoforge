@@ -112,7 +112,13 @@ public enum DaggerStyle {
     HEAVY_MACE_FLARED(100, "heavy_mace_flared"),
     HEAVY_MACE_CRESTED(101, "heavy_mace_crested"),
     HEAVY_MACE_BLOCK(102, "heavy_mace_block"),
-    HEAVY_MACE_BANDED(103, "heavy_mace_banded");
+    HEAVY_MACE_BANDED(103, "heavy_mace_banded"),
+    AXE_1(105, "axe_1"),
+    AXE_2(104, "axe_2"),
+    AXE_3(106, "axe_3"),
+    AXE_4(107, "axe_4"),
+    AXE_5(108, "axe_5"),
+    AXE_6(109, "axe_6");
 
     static final List<String> PART_NAMES = List.of("blade", "guard", "grip", "pommel");
     private static final DaggerStyle[] STYLES = values();
@@ -172,7 +178,7 @@ public enum DaggerStyle {
     }
 
     static int partIndex(Item item) {
-        if (item == BlueprintTable.TWO_HANDED_MACE_HEAD.get() || item == BlueprintTable.MACE_HEAD.get()) return 0;
+        if (item == BlueprintTable.AXE_HEAD.get() || item == BlueprintTable.TWO_HANDED_MACE_HEAD.get() || item == BlueprintTable.MACE_HEAD.get()) return 0;
         int spearIndex = Math.max(spearPartIndex(item, "short_spear"), spearPartIndex(item, "long_spear"));
         if (spearIndex >= 0) return spearIndex;
         int index = parts().indexOf(item);
@@ -207,7 +213,7 @@ public enum DaggerStyle {
         return stack.is(BlueprintTable.CLASSIC_DAGGER.get()) || stack.is(BlueprintTable.SHORT_SWORD.get())
                 || stack.is(BlueprintTable.LONG_SWORD.get()) || stack.is(BlueprintTable.GREAT_SWORD.get())
                 || stack.is(BlueprintTable.ULTRA_GREAT_SWORD.get())
-                || stack.is(BlueprintTable.SHORT_SPEAR.get()) || stack.is(BlueprintTable.LONG_SPEAR.get()) || stack.is(BlueprintTable.MACE.get()) || stack.is(BlueprintTable.TWO_HANDED_MACE.get());
+                || stack.is(BlueprintTable.SHORT_SPEAR.get()) || stack.is(BlueprintTable.LONG_SPEAR.get()) || stack.is(BlueprintTable.TWO_HANDED_AXE.get()) || stack.is(BlueprintTable.ONE_HANDED_AXE.get()) || stack.is(BlueprintTable.MACE.get()) || stack.is(BlueprintTable.TWO_HANDED_MACE.get());
     }
 
     static Item weaponForPart(ItemStack part) {
@@ -245,6 +251,7 @@ public enum DaggerStyle {
 
     public static String partCategory(ItemStack stack) {
         if (stack.is(BlueprintTable.TWO_HANDED_MACE_HEAD.get())) return "two_handed_mace";
+        if (stack.is(BlueprintTable.AXE_HEAD.get())) return "axe";
         if (stack.is(BlueprintTable.MACE_HEAD.get())) return "mace";
         if (spearPartIndex(stack.getItem(), "short_spear") >= 0) return "short_spear";
         if (spearPartIndex(stack.getItem(), "long_spear") >= 0) return "long_spear";
@@ -260,15 +267,30 @@ public enum DaggerStyle {
             String template = CustomBlueprints.template(model.substring("blacksmith:".length()));
             return template == null ? null : forBlueprint(template);
         }
+        model = numberedAxeBlueprint(model.replace("blueprints/two_handed_axe/head/", "blueprints/axe/head/"));
         int slash = model.lastIndexOf('/');
         if (slash < 0) return null;
         String id = model.substring(slash + 1);
+        if (model.startsWith("blacksmith:blueprints/axe/head/")) id = "axe_" + id;
         if (model.startsWith("blacksmith:blueprints/mace/head/")) id = "mace_" + id;
         if (model.startsWith("blacksmith:blueprints/two_handed_mace/head/")) id = "heavy_mace_" + id;
         for (DaggerStyle style : STYLES) {
             if (style.id.equals(id)) return style;
         }
         return null;
+    }
+
+    static String numberedAxeBlueprint(String model) {
+        String prefix = "blueprints/axe/head/";
+        String path = model.startsWith("blacksmith:") ? model.substring("blacksmith:".length()) : model;
+        if (!path.startsWith(prefix)) return model;
+        String variant = switch (path.substring(prefix.length())) {
+            case "hooked" -> "1";
+            case "wedge" -> "2";
+            case "double_bit" -> "3";
+            default -> null;
+        };
+        return variant == null ? model : model.substring(0, model.lastIndexOf('/') + 1) + variant;
     }
 
     static Item forgedPart(String model) {
@@ -278,6 +300,11 @@ public enum DaggerStyle {
         }
         DaggerStyle style = forBlueprint(model);
         if (style == null) return null;
+        if (style.category().equals("axe")) {
+            return numberedAxeBlueprint(model.replace("blueprints/two_handed_axe/head/", "blueprints/axe/head/"))
+                    .equals("blacksmith:blueprints/axe/head/" + style.id.substring(4))
+                    ? BlueprintTable.AXE_HEAD.get() : null;
+        }
         if (style.category().equals("two_handed_mace")) {
             return model.equals("blacksmith:blueprints/two_handed_mace/head/" + style.id.substring("heavy_mace_".length()))
                     ? BlueprintTable.TWO_HANDED_MACE_HEAD.get() : null;
@@ -327,6 +354,8 @@ public enum DaggerStyle {
     Component name(String part) {
         String category = category();
         if (category.equals("two_handed_mace")) return Component.translatable(part.isEmpty() ? "item.blacksmith.two_handed_mace" : "item.blacksmith.two_handed_mace_head");
+        if (category.equals("axe")) return Component.translatable(part.isEmpty()
+                ? "item.blacksmith.one_handed_axe" : "item.blacksmith.axe_head");
         if (category.equals("mace")) return Component.translatable(part.isEmpty() ? "item.blacksmith.mace" : "item.blacksmith.mace_head");
         if (isSpear(category)) {
             if (part.isEmpty()) return Component.translatable("item.blacksmith." + category);
@@ -342,6 +371,7 @@ public enum DaggerStyle {
 
     String category() {
         if (id.startsWith("heavy_mace_")) return "two_handed_mace";
+        if (id.startsWith("axe_")) return "axe";
         if (id.startsWith("mace_")) return "mace";
         if (id.startsWith("short_spear_")) return "short_spear";
         if (id.startsWith("long_spear_")) return "long_spear";

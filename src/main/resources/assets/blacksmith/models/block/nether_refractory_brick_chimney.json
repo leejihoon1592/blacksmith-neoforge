@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "blacksmith:block/nether_refractory_bricks",
+    "bottom": "blacksmith:block/nether_refractory_brick_chimney_top",
+    "top": "blacksmith:block/nether_refractory_brick_chimney_top"
+  }
+}

@@ -22,6 +22,7 @@ final class ForgingPattern {
     private static final ConcurrentHashMap<ResourceLocation, Optional<ForgingPattern>> PATTERNS = new ConcurrentHashMap<>();
     private final int shape;
     private final int mirroredShape;
+    private final int[] axeOrientations;
     private final String model;
 
     private ForgingPattern(boolean[] required, ResourceLocation model) {
@@ -44,6 +45,8 @@ final class ForgingPattern {
             }
         }
         mirroredShape = normalize(mirrored);
+        axeOrientations = ("axe".equals(path[1]) || "two_handed_axe".equals(path[1])) && "head".equals(path[2])
+                ? orientations(mask) : new int[0];
     }
 
     static Optional<ForgingPattern> forBlueprint(ItemStack blueprint) {
@@ -63,7 +66,7 @@ final class ForgingPattern {
     private static Optional<ForgingPattern> load(ResourceLocation model) {
         var mod = ModList.get().getModFileById(BlacksmithMod.MODID).getFile();
         var path = mod.findResource("data", BlacksmithMod.MODID, "forging_patterns",
-                model.getPath().substring("blueprints/".length()) + ".json");
+                DaggerStyle.numberedAxeBlueprint(model.getPath()).substring("blueprints/".length()) + ".json");
         if (!Files.isRegularFile(path)) return Optional.empty();
         try (var reader = Files.newBufferedReader(path)) {
             var pattern = GSON.fromJson(reader, String[].class);
@@ -98,11 +101,35 @@ final class ForgingPattern {
         return mask;
     }
 
+    private static int[] orientations(int mask) {
+        int size = ForgingGrid.COLUMNS;
+        int[] result = new int[8];
+        for (int rotation = 0; rotation < 4; rotation++) {
+            int rotated = 0;
+            int mirrored = 0;
+            for (int slot = 0; slot < ForgingGrid.SIZE; slot++) {
+                if ((mask & (1 << slot)) == 0) continue;
+                int row = slot / size;
+                int column = slot % size;
+                rotated |= 1 << (column * size + size - 1 - row);
+                mirrored |= 1 << (row * size + size - 1 - column);
+            }
+            result[2 * rotation] = normalize(mask);
+            result[2 * rotation + 1] = normalize(mirrored);
+            mask = rotated;
+        }
+        return result;
+    }
+
     int shape() { return shape; }
 
     private boolean matches(int occupied) {
         int actualShape = normalize(occupied);
-        return actualShape == shape || (mirroredShape != 0 && actualShape == mirroredShape);
+        if (actualShape == shape || (mirroredShape != 0 && actualShape == mirroredShape)) return true;
+        for (int orientation : axeOrientations) {
+            if (actualShape == orientation) return true;
+        }
+        return false;
     }
 
     Status status(IntFunction<ItemStack> slots, long now) {

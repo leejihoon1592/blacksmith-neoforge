@@ -1,0 +1,1 @@
+{"textures":{"particle":"blacksmith:block/coke_block","coke":"blacksmith:block/coke_block"},"elements":[{"from":[0,0,0],"to":[16,8,16],"faces":{"down":{"texture":"#coke"},"up":{"texture":"#coke"},"north":{"texture":"#coke"},"south":{"texture":"#coke"},"west":{"texture":"#coke"},"east":{"texture":"#coke"}}}]}

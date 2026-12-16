@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class AssemblyScreen extends AbstractContainerScreen<AssemblyMenu> {
     private static final String[] PARTS = {"blade", "guard", "grip", "pommel"};
 
-    private final Button[] families = new Button[5];
+    private final Button[] families = new Button[7];
     private Button assemble;
     private Button disassemble;
 
@@ -44,6 +44,8 @@ public final class AssemblyScreen extends AbstractContainerScreen<AssemblyMenu> 
         families[2] = addRenderableWidget(familyButton(AssemblyMenu.LONG_SPEAR, "long_spear", 54));
         families[3] = addRenderableWidget(familyButton(AssemblyMenu.MACE, "mace", 72));
         families[4] = addRenderableWidget(familyButton(AssemblyMenu.TWO_HANDED_MACE, "two_handed_mace", 90));
+        families[5] = addRenderableWidget(familyButton(AssemblyMenu.ONE_HANDED_AXE, "one_handed_axe", 108));
+        families[6] = addRenderableWidget(familyButton(AssemblyMenu.TWO_HANDED_AXE, "two_handed_axe", 126));
     }
 
     private Button modeButton(int mode, String label, int x) {
@@ -68,7 +70,7 @@ public final class AssemblyScreen extends AbstractContainerScreen<AssemblyMenu> 
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xff4b392a);
         graphics.fill(leftPos + 2, topPos + 2, leftPos + imageWidth - 2, topPos + imageHeight - 2, 0xffdbc7a5);
         graphics.fill(leftPos + 2, topPos + 2, leftPos + AssemblyMenu.PANEL_WIDTH, topPos + imageHeight - 2, 0xffcfbb94);
-        graphics.fill(leftPos + 10, topPos + 16, leftPos + 110, topPos + 108, 0xff594b3c);
+        graphics.fill(leftPos + 10, topPos + 16, leftPos + 110, topPos + 144, 0xff594b3c);
         for (var slot : menu.slots) {
             if (!slot.isActive()) continue;
             int x = leftPos + slot.x;
@@ -83,15 +85,7 @@ public final class AssemblyScreen extends AbstractContainerScreen<AssemblyMenu> 
         super.renderLabels(graphics, mouseX, mouseY);
         for (int i = 0; i < PARTS.length; i++) {
             if (!menu.showsPart(i)) continue;
-            String category = switch (menu.family()) {
-                case AssemblyMenu.SHORT_SPEAR -> "short_spear";
-                case AssemblyMenu.LONG_SPEAR -> "long_spear";
-                case AssemblyMenu.TWO_HANDED_MACE -> i == 0 ? "two_handed_mace" : "long_spear";
-                case AssemblyMenu.MACE -> i == 0 ? "mace" : "short_spear";
-                default -> "sword";
-            };
-            String part = i == 1 && category.equals("long_spear") ? "grip" : PARTS[i];
-            var label = PartBlueprintItem.partName(category, (category.equals("mace") || category.equals("two_handed_mace")) ? "head" : part);
+            var label = AssemblyFamily.byId(menu.family()).partLabel(i);
             graphics.drawString(font, label, AssemblyMenu.PANEL_WIDTH + 25 + i * 42 - font.width(label) / 2,
                     menu.isDisassembling() ? 99 : 40, 0xff403022, false);
         }

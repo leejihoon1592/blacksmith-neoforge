@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "blacksmith:refractory_brick_dough"
+  },
+  "result": {
+    "id": "blacksmith:refractory_brick",
+    "count": 1
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

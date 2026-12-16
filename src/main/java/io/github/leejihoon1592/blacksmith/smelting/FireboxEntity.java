@@ -20,6 +20,10 @@ public final class FireboxEntity extends BlockEntity {
 
     public record Burn(SmeltingFuel profile, int duration) {}
 
+    public static boolean hasFuel(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof FireboxEntity firebox && !firebox.inventory.isEmpty();
+    }
+
     public static Burn takeFuel(Level level, BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof FireboxEntity firebox)) return null;
         ItemStack fuel = firebox.inventory.getItem(0);

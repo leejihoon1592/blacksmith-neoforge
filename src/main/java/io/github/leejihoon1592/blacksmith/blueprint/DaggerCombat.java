@@ -1,7 +1,9 @@
 package io.github.leejihoon1592.blacksmith.blueprint;
 
 import io.github.leejihoon1592.blacksmith.BlacksmithMod;
-import io.github.leejihoon1592.blacksmith.EpicFightThrustTest;
+import io.github.leejihoon1592.blacksmith.EpicFightCombat;
+import io.github.leejihoon1592.blacksmith.MaceCombat;
+import io.github.leejihoon1592.blacksmith.SpearCombat;
 import net.neoforged.fml.ModList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
@@ -90,7 +92,7 @@ public final class DaggerCombat {
                 && !player.level().isClientSide
                 && player.getMainHandItem().is(BlueprintTable.MACE.get())
                 && ModList.get().isLoaded("epicfight")
-                && EpicFightThrustTest.isMaceHold(event.getSource())) {
+                && MaceCombat.isMaceHold(event.getSource())) {
             event.setAmount(event.getAmount() * 1.5F);
         }
     }
@@ -108,7 +110,7 @@ public final class DaggerCombat {
             return;
         }
         if (ModList.get().isLoaded("epicfight")
-                && EpicFightThrustTest.isSpearSweep(event.getSource())) return;
+                && SpearCombat.isSpearSweep(event.getSource())) return;
 
         double multiplier = distance <= reach - 2 ? 0.50
                 : distance <= reach - 1 ? 0.80
@@ -144,7 +146,7 @@ public final class DaggerCombat {
     private static Player directMeleeAttacker(DamageSource source) {
         if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player) return null;
         return source.is(DamageTypes.PLAYER_ATTACK)
-                || (ModList.get().isLoaded("epicfight") && EpicFightThrustTest.isEpicFightDamage(source))
+                || (ModList.get().isLoaded("epicfight") && EpicFightCombat.isEpicFightDamage(source))
                 ? player : null;
     }
 
@@ -157,7 +159,7 @@ public final class DaggerCombat {
         var player = directAttacker(event.getSource());
         if (player == null || player.level().isClientSide || event.getAmount() <= 0
                 || !ModList.get().isLoaded("epicfight")
-                || !EpicFightThrustTest.isThrustFlurry(event.getSource())) return;
+                || !SpearCombat.isThrustFlurry(event.getSource())) return;
 
         event.setInvulnerabilityTicks(UNRESTRICTED_HURT_TIME);
     }

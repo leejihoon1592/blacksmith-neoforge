@@ -58,11 +58,13 @@ final class PartBlueprintItem extends Item {
     }
 
     static Component partName(String category, String part) {
+        if (("axe".equals(category) || "two_handed_axe".equals(category)) && "head".equals(part)) return Component.translatable("item.blacksmith.axe_head");
         return name("part", DaggerStyle.isSpear(category) ? category + "." + part : part);
     }
 
     static Component variantName(String category, String part, String variant) {
         if (CustomBlueprints.isCustom(variant)) return Component.literal(variant.substring("custom_".length()));
+        if ("axe".equals(category) || "two_handed_axe".equals(category)) return Component.literal(variant);
         return name("variant", DaggerStyle.isSpear(category) ? category + "." + part + "." + variant : variant);
     }
 

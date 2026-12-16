@@ -1,6 +1,15 @@
 {
   "replace": false,
   "values": [
+    "blacksmith:building_chimney",
+    "blacksmith:refractory_brick_stairs",
+    "blacksmith:refractory_brick_slab",
+    "blacksmith:refractory_brick_fence",
+    "blacksmith:refractory_bricks_quarter",
+    "blacksmith:refractory_bricks_vertical_stairs",
+    "blacksmith:refractory_bricks_vertical_slab",
+    "blacksmith:coke_oven_coke",
+    "blacksmith:coke_block",
     "blacksmith:forge_hearth",
     "blacksmith:raw_duracilium_block",
     "blacksmith:duracilium_ore",

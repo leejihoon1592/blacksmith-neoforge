@@ -107,6 +107,12 @@ public final class BlueprintTable {
     static final DeferredHolder<Item, Item> ULTRA_GREAT_SWORD = BlacksmithMod.ITEMS.register(
             "ultra_great_sword", BlueprintTable::forgedWeapon);
 
+    static final DeferredHolder<Item, Item> AXE_HEAD = BlacksmithMod.ITEMS.register(
+            "axe_head", () -> new ForgedBladeItem(new Item.Properties()));
+    static final DeferredHolder<Item, Item> TWO_HANDED_AXE = BlacksmithMod.ITEMS.register(
+            "two_handed_axe", BlueprintTable::forgedWeapon);
+    static final DeferredHolder<Item, Item> ONE_HANDED_AXE = BlacksmithMod.ITEMS.register(
+            "one_handed_axe", BlueprintTable::forgedWeapon);
     static final DeferredHolder<Item, Item> TWO_HANDED_MACE_HEAD = BlacksmithMod.ITEMS.register(
             "two_handed_mace_head", () -> new ForgedBladeItem(new Item.Properties()));
     static final DeferredHolder<Item, Item> TWO_HANDED_MACE = BlacksmithMod.ITEMS.register(
@@ -149,7 +155,7 @@ public final class BlueprintTable {
                         net.minecraft.world.item.component.ItemContainerContents.EMPTY);
                 var style = DaggerStyle.of(parts.copyOne());
                 return ForgingQuality.gradedName(stack,
-                        style == DaggerStyle.CLASSIC || DaggerStyle.isSpear(style.category()) ? super.getName(stack) : style.name(""));
+                        style == DaggerStyle.CLASSIC || DaggerStyle.isSpear(style.category()) || stack.is(TWO_HANDED_AXE.get()) ? super.getName(stack) : style.name(""));
             }
         };
     }

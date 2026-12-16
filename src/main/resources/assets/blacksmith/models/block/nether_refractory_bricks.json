@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "blacksmith:block/nether_refractory_bricks"
+  }
+}

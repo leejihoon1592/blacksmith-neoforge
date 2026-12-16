@@ -121,6 +121,12 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
     }
 
     private boolean inFolder(BlueprintModels.Entry entry) {
+
+        boolean sharedFitting = "builtin".equals(source)
+                && ("axe".equals(category) || "two_handed_axe".equals(category) || "mace".equals(category) || "two_handed_mace".equals(category))
+                && (fittingCategory(category, entry.part()).equals(entry.category()))
+                && ("grip".equals(entry.part()) || "pommel".equals(entry.part()));
+        if (sharedFitting) return part == null || part.equals(entry.part());
         return ("custom".equals(source) == CustomBlueprints.isCustom(entry.variant()))
                 && (family == null || family.equals(familyOf(entry)))
                 && (category == null || category.equals(entry.category()))
@@ -139,6 +145,7 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
 
     private static String familyOf(BlueprintModels.Entry entry) {
         if (DaggerStyle.isSpear(entry.category())) return "spear";
+        if (entry.category().equals("axe") || entry.category().equals("two_handed_axe")) return "axe";
         if (entry.category().equals("mace") || entry.category().equals("two_handed_mace")) return "mace";
         return "sword";
     }
@@ -152,6 +159,8 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         String query = search.getValue().strip().toLowerCase(Locale.ROOT);
         visibleEntries = source == null ? List.of("builtin", "custom")
                 : choosingAttackType() ? List.of("slash", "thrust")
+                : "builtin".equals(source) && "axe".equals(family) && category == null
+                ? List.of("axe", "two_handed_axe").stream().filter(id -> matchesSearch(id, query)).toList()
                 : "builtin".equals(source) && "mace".equals(family) && category == null
                 ? List.of("mace", "two_handed_mace").stream()
                     .filter(id -> matchesSearch(id, query))
@@ -199,9 +208,19 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         if (source == null) return label(id);
         if (family == null) return label("family." + id);
         if (category == null) return categoryName(id);
-        if (part == null) return PartBlueprintItem.partName(category, id);
+        if (part == null) return PartBlueprintItem.partName(fittingCategory(category, id), id);
         if (choosingAttackType()) return label("attack." + id);
-        return PartBlueprintItem.variantName(category, part, id);
+        return PartBlueprintItem.variantName(fittingCategory(category, part), part, id);
+    }
+
+    private static String fittingCategory(String category, String part) {
+        if ("head".equals(part) && "two_handed_axe".equals(category)) return "axe";
+        if (!"grip".equals(part) && !"pommel".equals(part)) return category;
+        return switch (category) {
+            case "axe", "mace" -> "short_spear";
+            case "two_handed_mace", "two_handed_axe" -> "long_spear";
+            default -> category;
+        };
     }
 
     private static Component categoryName(String id) {
@@ -225,7 +244,7 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
             graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xff554634);
             graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xff97876b);
         }
-        if (selected != null && (CustomBlueprints.isCustom(selected.variant()) || DaggerStyle.isSpear(selected.category()) || familyOf(selected).equals("mace"))) {
+        if (selected != null && (CustomBlueprints.isCustom(selected.variant()) || DaggerStyle.isSpear(selected.category()) || (familyOf(selected).equals("mace") || familyOf(selected).equals("axe")))) {
             String id = selected.model().id().toString();
             var item = DaggerStyle.forgedPart(id);
             if (item != null) {
@@ -236,8 +255,9 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
                 var pose = graphics.pose();
                 pose.pushPose();
                 boolean spear = DaggerStyle.isSpear(selected.category());
-                pose.translate(x + (spear ? 139 : 147), y + (spear ? 27 : 35), 0);
-                float zoom = spear ? 5 : 4;
+                boolean axeHead = familyOf(selected).equals("axe") && selected.part().equals("head");
+                pose.translate(x + (axeHead ? 114 : spear ? 139 : 147), y + (axeHead ? 2 : spear ? 27 : 35), 0);
+                float zoom = axeHead ? 8 : spear ? 5 : 4;
                 pose.scale(zoom, zoom, 1);
                 graphics.renderItem(preview, 0, 0);
                 pose.popPose();
@@ -252,7 +272,7 @@ public final class BlueprintScreen extends AbstractContainerScreen<BlueprintMenu
         super.renderLabels(graphics, mouseX, mouseY);
         Component path = category != null ? categoryName(category)
                 : family != null ? label("family." + family) : label("root");
-        if (part != null) path = path.copy().append(" › ").append(PartBlueprintItem.partName(category, part));
+        if (part != null) path = path.copy().append(" › ").append(PartBlueprintItem.partName(fittingCategory(category, part), part));
         graphics.drawString(font, path, 120, 10, 0x403022, false);
         graphics.drawString(font, label("paper"), 245, 15, 0x403022, false);
         graphics.drawString(font, label("pen"), 275, 15, 0x403022, false);

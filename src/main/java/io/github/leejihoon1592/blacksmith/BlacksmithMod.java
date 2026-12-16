@@ -65,11 +65,13 @@ public class BlacksmithMod
 
     public BlacksmithMod(IEventBus modEventBus, ModContainer context)
     {
-        if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) EpicFightThrustTest.register(modEventBus);
+        if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) EpicFightCombat.register(modEventBus);
         modEventBus.addListener(GuideNetwork::register);
         MiningToolPredicate.TYPES.register(modEventBus);
 
         MetalIngots.registerCreativeTab();
+        io.github.leejihoon1592.blacksmith.coke.CokeOvenBlocks.register(modEventBus);
+        io.github.leejihoon1592.blacksmith.building.BuildingChimneyBlock.register(modEventBus);
         io.github.leejihoon1592.blacksmith.building.WoodBuildingBlocks.register();
         ResearchRegistry.register(modEventBus);
         io.github.leejihoon1592.blacksmith.blueprint.BlueprintTable.register(modEventBus);

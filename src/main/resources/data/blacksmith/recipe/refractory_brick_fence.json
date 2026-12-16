@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "blacksmith:refractory_brick"
+    },
+    "W": {
+      "item": "blacksmith:refractory_bricks"
+    }
+  },
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "result": {
+    "count": 6,
+    "id": "blacksmith:refractory_brick_fence"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "loader": "neoforge:obj",
+  "gui_light": "front",
+  "shade_quads": true,
+  "model": "blacksmith:models/blueprints/axe/head/2.obj",
+  "parent": "minecraft:block/block",
+  "automatic_culling": false,
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -1.067,
+        4.876,
+        0
+      ],
+      "scale": [
+        0.7619047619047619,
+        0.7619047619047619,
+        0.7619047619047619
+      ]
+    }
+  }
+}

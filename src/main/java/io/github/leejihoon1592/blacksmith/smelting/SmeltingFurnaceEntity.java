@@ -27,6 +27,9 @@ final class SmeltingFurnaceEntity extends BlockEntity {
     private int moltenVolume;
 
     static void tick(Level level, BlockPos pos, BlockState state, SmeltingFurnaceEntity furnace) {
+        if (furnace.burnTicks == 0 && furnace.temperature == 0 && furnace.ore.isEmpty()
+                && !FireboxEntity.hasFuel(level, SmeltingFurnaceBlock.fireboxPosition(pos))) return;
+
         int previousTemperature = furnace.temperature;
         int previousBurn = furnace.burnTicks;
         int previousProgress = furnace.meltTicks;

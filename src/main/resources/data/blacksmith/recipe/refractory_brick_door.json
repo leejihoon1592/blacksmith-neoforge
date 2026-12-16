@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": {
+      "item": "blacksmith:refractory_brick"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BIB",
+    "BIB"
+  ],
+  "result": {
+    "id": "blacksmith:refractory_brick_door",
+    "count": 1
+  }
+}
