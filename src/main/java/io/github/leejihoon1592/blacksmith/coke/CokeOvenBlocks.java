@@ -17,10 +17,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class CokeOvenBlocks {
     static final DeferredHolder<Block, Block> REFRACTORY_BRICKS = block("refractory_bricks");
-    static final DeferredHolder<Block, Block> NETHER_REFRACTORY_BRICKS = block("nether_refractory_bricks");
+    public static final DeferredHolder<Block, Block> NETHER_REFRACTORY_BRICKS = block("nether_refractory_bricks");
     static final DeferredHolder<Block, Block> COKE_OVEN_CHIMNEY =
             BlacksmithMod.BLOCKS.register("coke_oven_chimney", () -> new CokeOvenChimneyBlock(properties()));
-    static final DeferredHolder<Block, Block> NETHER_REFRACTORY_CHIMNEY =
+    public static final DeferredHolder<Block, Block> NETHER_REFRACTORY_CHIMNEY =
             BlacksmithMod.BLOCKS.register("nether_refractory_brick_chimney", () -> new CokeOvenChimneyBlock(properties()));
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, BlacksmithMod.MODID);
@@ -46,7 +46,20 @@ public final class CokeOvenBlocks {
     private static final DeferredHolder<Block, Block> COKE_BLOCK =
             BlacksmithMod.BLOCKS.register("coke_block", () -> new Block(cokeProperties()));
 
+    static final DeferredHolder<Block, Block> RAW_CRUCIBLE = crucible("smelting_crucible_dough", false, true);
+    static final DeferredHolder<Block, Block> RAW_NETHER = crucible("nether_crucible_dough", true, true);
+    public static final DeferredHolder<Block, Block> NETHER_CRUCIBLE = crucible("nether_smelting_crucible", true, false);
+
+    private static DeferredHolder<Block, Block> crucible(String id, boolean large, boolean raw) {
+        return BlacksmithMod.BLOCKS.register(id, () -> new OvenCrucibleBlock(properties().noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), large, raw));
+    }
+
     private CokeOvenBlocks() {}
+
+    public static Block refractoryChimney() {
+        return COKE_OVEN_CHIMNEY.get();
+    }
 
     public static Block refractoryBricks() {
         return REFRACTORY_BRICKS.get();
@@ -60,6 +73,9 @@ public final class CokeOvenBlocks {
         item("nether_refractory_brick_dough");
         item("nether_refractory_brick");
         item("coke");
+        blockItem("smelting_crucible_dough", RAW_CRUCIBLE);
+        blockItem("nether_crucible_dough", RAW_NETHER);
+        blockItem("nether_smelting_crucible", NETHER_CRUCIBLE);
         blockItem("refractory_bricks", REFRACTORY_BRICKS);
         blockItem("nether_refractory_bricks", NETHER_REFRACTORY_BRICKS);
         blockItem("coke_oven_chimney", COKE_OVEN_CHIMNEY);

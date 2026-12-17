@@ -1,0 +1,22 @@
+{
+  "parent": "blacksmith:block/smelting_crucible_dough",
+  "display": {
+    "gui": {
+      "rotation": [
+        28,
+        30,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.83,
+        0.83,
+        0.83
+      ]
+    }
+  }
+}

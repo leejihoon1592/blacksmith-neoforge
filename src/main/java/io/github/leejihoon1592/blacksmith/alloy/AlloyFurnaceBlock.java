@@ -177,8 +177,10 @@ final class AlloyFurnaceBlock extends HorizontalDirectionalBlock implements Enti
                     Block expected = Blocks.BRICKS;
                     if (inner) expected = AlloyTrial.CRUCIBLE.get();
                     else if (x == 0 && y == 0 && z == 0) expected = SmeltingBlocks.BELLOWS_INLET.get();
-                    else if (x == 1 && y == 0 && z == 0) expected = SmeltingBlocks.FIREBOX.get();
-                    if (!level.hasChunkAt(pos) || !level.getBlockState(pos).is(expected)) {
+                    else if (x == 1 && y == 0 && z == 0) expected = SmeltingBlocks.REFRACTORY_FIREBOX.get();
+                    if (x == 2 && y == 1 && z == 0 && level.hasChunkAt(pos)
+                            && SmeltingBlocks.isOutlet(level.getBlockState(pos), front)) continue;
+                    if (!level.hasChunkAt(pos) || !SmeltingBlocks.matchesPart(level.getBlockState(pos), expected)) {
                         return Component.translatable("alloy.blacksmith.missing_part",
                                 expected.getName(), pos.getX(), pos.getY(), pos.getZ());
                     }

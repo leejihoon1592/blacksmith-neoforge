@@ -106,52 +106,24 @@ public final class AlloyFurnaceEntity extends BlockEntity {
         return batch.status() == AlloyBatch.Status.SUCCEEDED ? batch.metalCount() - poured : 0;
     }
 
-    public static boolean pourFromNearbyFurnace(Level level, BlockPos stand) {
-        AlloyFurnaceEntity found = null;
-        for (BlockPos pos : BlockPos.betweenClosed(stand.offset(-4, -1, -4), stand.offset(4, 1, 4))) {
-            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof AlloyFurnaceEntity furnace)
-                    || !furnace.isCastingStandPosition(stand)
-                    || furnace.structureProblem(level) != null) continue;
-            if (found != null) return false;
-            found = furnace;
+    public static boolean pourFromFaucet(Level level, BlockPos tap, Direction front) {
+        BlockPos controller = tap.relative(front.getOpposite()).relative(front.getClockWise());
+        if (!level.hasChunkAt(controller) || !(level.getBlockEntity(controller) instanceof AlloyFurnaceEntity furnace)
+                || furnace.front() != front || furnace.remainingPours() <= 0 || furnace.structureProblem(level) != null) {
+            return false;
         }
-        return found != null && found.pourFromStand(stand);
+        var data = AlloyTrialMenu.castingData(furnace.batch.result().orElseThrow(),
+                AlloyTrialMenu.calculateProperties(furnace.inputs));
+        return furnace.pour(data);
     }
 
     private Direction front() { return getBlockState().getValue(AlloyFurnaceBlock.FACING); }
 
-    private boolean isCastingStandPosition(BlockPos stand) {
-        int dy = stand.getY() - worldPosition.getY();
-        if (dy < -1 || dy > 1) return false;
-        int dx = stand.getX() - worldPosition.getX();
-        int dz = stand.getZ() - worldPosition.getZ();
-        Direction right = front().getCounterClockWise();
-        Direction back = front().getOpposite();
-        int x = dx * right.getStepX() + dz * right.getStepZ() + 1;
-        int z = dx * back.getStepX() + dz * back.getStepZ();
-        return ((x == -1 || x == 4) && z >= 0 && z < 4)
-                || ((z == -1 || z == 4) && x >= 0 && x < 4);
-    }
-
-    private boolean pourFromStand(BlockPos stand) {
-        if (remainingPours() == 0) return false;
-        var data = AlloyTrialMenu.castingData(batch.result().orElseThrow(), AlloyTrialMenu.calculateProperties(inputs));
-        return pourAt(stand, data);
-    }
-
     boolean pour(CompoundTag data) {
         if (level == null || remainingPours() <= 0) return false;
-        BlockPos preferred = worldPosition.relative(front()).relative(front().getCounterClockWise());
-        if (pourAt(preferred, data)) return true;
-        for (BlockPos pos : BlockPos.betweenClosed(worldPosition.offset(-4, -1, -4), worldPosition.offset(4, 1, 4))) {
-            if (!pos.equals(preferred) && level.hasChunkAt(pos) && isCastingStandPosition(pos)
-                    && pourAt(pos, data)) return true;
-        }
-        return false;
-    }
-
-    private boolean pourAt(BlockPos stand, CompoundTag data) {
-        int transferred = AlloyCasting.pourIntoStand(level, stand, data, remainingPours());
+        BlockPos tap = worldPosition.relative(front()).relative(front().getCounterClockWise());
+        if (!level.hasChunkAt(tap)) return false;
+        int transferred = AlloyCasting.pourThroughFaucet(level, tap, data, remainingPours(), front());
         if (transferred == 0) return false;
         poured += transferred;
         if (remainingPours() == 0) {

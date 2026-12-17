@@ -1,5 +1,6 @@
 package io.github.leejihoon1592.blacksmith.coke;
 
+import io.github.leejihoon1592.blacksmith.smelting.SmeltingBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,35 @@ final class CokeOvenFiring {
     private static final int REQUIRED_LOGS = 18;
     private static final int IGNITION_TIMEOUT = 200;
 
+    private static final int FIRING_TICKS = 90 * 20;
+
+    // Each occupied floor cell costs two full firewood piles.
+    private static int crucibleCells(Level level, CokeOvenStructure.Oven oven) {
+        int cells = 0;
+        boolean other = false;
+        for (BlockPos pos : oven.interior()) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof OvenCrucibleBlock crucible) {
+                if (!crucible.raw || !crucible.intact(level, pos, state)) return -1;
+                cells++;
+            } else if (state.is(SmeltingBlocks.SMELTING_CRUCIBLE.get())) return -1;
+            else if (!state.isAir() && !state.is(CokeOvenBlocks.COKE_OVEN_FIREWOOD.get())) other = true;
+        }
+        return cells > 0 && other ? -1 : cells;
+    }
+
+    private static void fireCrucibles(ServerLevel level, CokeOvenStructure.Oven oven) {
+        for (BlockPos pos : oven.interior()) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(CokeOvenBlocks.RAW_CRUCIBLE.get())) {
+                level.setBlockAndUpdate(pos, SmeltingBlocks.SMELTING_CRUCIBLE.get().defaultBlockState());
+            } else if (state.is(CokeOvenBlocks.RAW_NETHER.get())) {
+                level.setBlockAndUpdate(pos, CokeOvenBlocks.NETHER_CRUCIBLE.get().defaultBlockState()
+                        .setValue(OvenCrucibleBlock.PART, state.getValue(OvenCrucibleBlock.PART)));
+            }
+        }
+    }
+
     private CokeOvenFiring() {}
 
     static void ignite(PlayerInteractEvent.RightClickBlock event) {
@@ -40,11 +70,18 @@ final class CokeOvenFiring {
             return;
         }
         if (oven.isActive(level)) return;
-        if (count(level, oven, CokeOvenBlocks.COKE_OVEN_FIREWOOD.get()) < REQUIRED_LOGS) {
-            player.displayClientMessage(Component.translatable("smelting.blacksmith.coke_oven_need_logs"), true);
+        int cells = crucibleCells(level, oven);
+        if (cells < 0) {
+            player.displayClientMessage(Component.translatable("smelting.blacksmith.crucible_only"), true);
             return;
         }
-        if (count(level, oven, CokeOvenBlocks.COKE_OVEN_COAL.get()) < 2) {
+        int needed = REQUIRED_LOGS * Math.max(1, cells);
+        if (count(level, oven, CokeOvenBlocks.COKE_OVEN_FIREWOOD.get()) < needed) {
+            player.displayClientMessage(cells == 0 ? Component.translatable("smelting.blacksmith.coke_oven_need_logs")
+                    : Component.translatable("smelting.blacksmith.crucible_logs", needed), true);
+            return;
+        }
+        if (cells == 0 && count(level, oven, CokeOvenBlocks.COKE_OVEN_COAL.get()) < 2) {
             player.displayClientMessage(Component.translatable("smelting.blacksmith.coke_oven_need_coal"), true);
             return;
         }
@@ -64,9 +101,10 @@ final class CokeOvenFiring {
         if (oven == null) return false;
         level.setBlockAndUpdate(pos, door.setValue(CokeOvenDoorBlock.WAITING, false)
                 .setValue(CokeOvenDoorBlock.FIRING, true));
-        level.scheduleTick(pos, door.getBlock(), oven.firingTicks());
+        int duration = crucibleCells(level, oven) > 0 ? FIRING_TICKS : oven.firingTicks();
+        level.scheduleTick(pos, door.getBlock(), duration);
         if (level.getBlockEntity(oven.chimney()) instanceof CokeOvenChimneyEntity chimney) {
-            chimney.start(pos, level.getGameTime(), oven.firingTicks());
+            chimney.start(pos, level.getGameTime(), duration);
         }
         return true;
     }
@@ -109,10 +147,15 @@ final class CokeOvenFiring {
 
     static void finish(ServerLevel level, CokeOvenStructure.Oven oven) {
         setFirewoodLit(level, oven, false);
-        if (count(level, oven, CokeOvenBlocks.COKE_OVEN_FIREWOOD.get()) < REQUIRED_LOGS) return;
+        int cells = crucibleCells(level, oven);
+        if (cells < 0 || count(level, oven, CokeOvenBlocks.COKE_OVEN_FIREWOOD.get()) < REQUIRED_LOGS * Math.max(1, cells)) return;
         consumeFirewood(level, oven);
         if (level.getBlockEntity(oven.chimney()) instanceof CokeOvenChimneyEntity chimney) {
             chimney.finish(level.getGameTime());
+        }
+        if (cells > 0) {
+            fireCrucibles(level, oven);
+            return;
         }
         int remainder = 0;
         for (int x = -1; x <= 1; x++) {

@@ -118,7 +118,8 @@ final class CokeOvenStructure {
 
                 BlockState state = level.getBlockState(pos);
                 boolean inside = Math.abs(x) < 2 && Math.abs(z) < 2;
-                if (hollow && inside ? !(state.isAir() || state.getBlock() instanceof CokeOvenPileBlock)
+                if (hollow && inside ? !(state.isAir() || state.getBlock() instanceof CokeOvenPileBlock
+                        || state.getBlock() instanceof OvenCrucibleBlock || state.is(io.github.leejihoon1592.blacksmith.smelting.SmeltingBlocks.SMELTING_CRUCIBLE.get()))
                         : !state.is(bricks)) {
                     return false;
                 }

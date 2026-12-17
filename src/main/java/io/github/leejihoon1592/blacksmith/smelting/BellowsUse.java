@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.Block;
+
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -21,6 +21,15 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 @EventBusSubscriber(modid = BlacksmithMod.MODID)
 final class BellowsUse {
+    // Older saves may contain just the front block. Defer world edits until the chunk ticks.
+    @SubscribeEvent
+    static void onChunkLoad(net.neoforged.neoforge.event.level.ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !(event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return;
+        chunk.findBlocks(state -> state.getBlock() instanceof BellowsBlock && !state.getValue(BellowsBlock.REAR),
+                (pos, state) -> level.scheduleTick(pos.immutable(), state.getBlock(), 2));
+    }
+
     private static final int PRESS_TICKS = 16;
     private static final int RETURN_TICKS = 4;
     private static final Map<ServerPlayer, Stroke> STROKES = new HashMap<>();
@@ -58,7 +67,7 @@ final class BellowsUse {
             if (!level.hasChunkAt(pos)) return;
             var state = level.getBlockState(pos);
             if (state.getBlock() instanceof BellowsBlock && state.getValue(BellowsBlock.COMPRESSION) != compression) {
-                level.setBlock(pos, state.setValue(BellowsBlock.COMPRESSION, compression), Block.UPDATE_CLIENTS);
+                BellowsBlock.setCompression(level, pos, state, compression);
             }
         }
 
@@ -99,10 +108,11 @@ final class BellowsUse {
     }
 
     private static boolean valid(ServerPlayer player, Stroke stroke) {
-        return player.isAlive() && player.serverLevel() == stroke.level
-                && player.canInteractWithBlock(stroke.pos, 0.0)
-                && stroke.level.hasChunkAt(stroke.pos)
-                && stroke.level.getBlockState(stroke.pos).getBlock() instanceof BellowsBlock;
+        if (!player.isAlive() || player.serverLevel() != stroke.level || !stroke.level.hasChunkAt(stroke.pos)) return false;
+        var head = stroke.level.getBlockState(stroke.pos);
+        if (!(head.getBlock() instanceof BellowsBlock) || head.getValue(BellowsBlock.REAR)) return false;
+        BlockPos rear = stroke.pos.relative(head.getValue(BellowsBlock.FACING).getOpposite());
+        return player.canInteractWithBlock(stroke.pos, 0.0) || player.canInteractWithBlock(rear, 0.0);
     }
 
     @SubscribeEvent

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["BBB", "   ", "BBB"],
+  "key": {
+    "B": { "item": "blacksmith:nether_refractory_brick" }
+  },
+  "result": { "id": "blacksmith:nether_bellows_inlet", "count": 1 }
+}

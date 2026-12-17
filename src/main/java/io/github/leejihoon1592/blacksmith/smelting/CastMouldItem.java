@@ -21,7 +21,7 @@ final class CastMouldItem extends Item {
         var pos = placement.getClickedPos();
         var player = context.getPlayer();
         var stack = context.getItemInHand();
-        var state = MouldStandBlock.placedMould(mould);
+        var state = PlacedMouldBlock.placedMould(mould);
         if (!placement.canPlace() || !level.isInWorldBounds(pos)
                 || !level.isUnobstructed(state, pos, player == null ? CollisionContext.empty() : CollisionContext.of(player))
                 || (player != null && (!level.mayInteract(player, pos)
@@ -30,11 +30,11 @@ final class CastMouldItem extends Item {
         }
         if (!level.isClientSide) {
             if (!level.setBlockAndUpdate(pos, state)) return InteractionResult.FAIL;
-            if (!(level.getBlockEntity(pos) instanceof MouldStandEntity stand)) {
+            if (!(level.getBlockEntity(pos) instanceof PlacedMouldEntity stand)) {
                 level.removeBlock(pos, false);
                 return InteractionResult.FAIL;
             }
-            stand.loadCast(stack, MouldStandBlock.capacity(state));
+            stand.loadCast(stack, PlacedMouldBlock.capacity(state));
             stack.shrink(1);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

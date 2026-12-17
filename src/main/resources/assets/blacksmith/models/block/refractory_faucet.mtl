@@ -1,0 +1,15 @@
+newmtl graphite
+Kd 0.68 0.68 0.68
+map_Kd minecraft:block/gray_concrete
+
+newmtl steel
+Kd 1 1 1
+map_Kd minecraft:block/gray_concrete
+
+newmtl grip
+Kd 0.70 0.70 0.70
+map_Kd minecraft:block/light_gray_concrete
+
+newmtl dark
+Kd 1 1 1
+map_Kd minecraft:block/black_concrete

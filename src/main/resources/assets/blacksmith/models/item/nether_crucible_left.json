@@ -1,0 +1,22 @@
+{
+  "parent": "blacksmith:block/nether_crucible_left",
+  "display": {
+    "gui": {
+      "rotation": [
+        28,
+        -38,
+        0
+      ],
+      "translation": [
+        2,
+        0,
+        0
+      ],
+      "scale": [
+        0.83,
+        0.83,
+        0.83
+      ]
+    }
+  }
+}

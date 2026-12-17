@@ -1,0 +1,6 @@
+{
+  "parent": "blacksmith:block/firebox_base",
+  "textures": {
+    "brick": "blacksmith:block/nether_refractory_bricks"
+  }
+}

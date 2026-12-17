@@ -1,0 +1,12 @@
+{
+  "multipart": [
+    {"when":{"facing":"north"},"apply":{"model":"blacksmith:block/nether_refractory_firebox","y":0}},
+    {"when":{"facing":"north","lit":"true"},"apply":{"model":"blacksmith:block/firebox_flames","y":0}},
+    {"when":{"facing":"east"},"apply":{"model":"blacksmith:block/nether_refractory_firebox","y":90}},
+    {"when":{"facing":"east","lit":"true"},"apply":{"model":"blacksmith:block/firebox_flames","y":90}},
+    {"when":{"facing":"south"},"apply":{"model":"blacksmith:block/nether_refractory_firebox","y":180}},
+    {"when":{"facing":"south","lit":"true"},"apply":{"model":"blacksmith:block/firebox_flames","y":180}},
+    {"when":{"facing":"west"},"apply":{"model":"blacksmith:block/nether_refractory_firebox","y":270}},
+    {"when":{"facing":"west","lit":"true"},"apply":{"model":"blacksmith:block/firebox_flames","y":270}}
+  ]
+}

@@ -28,7 +28,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
 
     static void tick(Level level, BlockPos pos, BlockState state, SmeltingFurnaceEntity furnace) {
         if (furnace.burnTicks == 0 && furnace.temperature == 0 && furnace.ore.isEmpty()
-                && !FireboxEntity.hasFuel(level, SmeltingFurnaceBlock.fireboxPosition(pos))) return;
+                && !FireboxEntity.hasFuel(level, pos.below())) return;
 
         int previousTemperature = furnace.temperature;
         int previousBurn = furnace.burnTicks;
@@ -39,7 +39,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
         boolean canMelt = material != null && inputVolume > 0 && furnace.canStore(material.id(), inputVolume);
         int targetTicks = canMelt ? duration(material) : 0;
         if (assembled && furnace.burnTicks == 0) {
-            var burn = FireboxEntity.takeFuel(level, SmeltingFurnaceBlock.fireboxPosition(pos));
+            var burn = FireboxEntity.takeFuel(level, pos.below());
             if (burn != null) furnace.ignite(burn.profile(), burn.duration());
         }
         if (assembled && furnace.burnTicks == 0 && furnace.meltTicks < targetTicks) {

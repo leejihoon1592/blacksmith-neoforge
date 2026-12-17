@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "blacksmith:block/nether_refractory_smelting_furnace",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "blacksmith:block/nether_refractory_smelting_furnace",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "blacksmith:block/nether_refractory_smelting_furnace",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "blacksmith:block/nether_refractory_smelting_furnace",
+      "y": 270
+    }
+  }
+}

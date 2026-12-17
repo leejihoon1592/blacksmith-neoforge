@@ -41,22 +41,24 @@ public final class AlloyCasting {
 
     public static int emptyPlacedMouldCapacity(Level level, BlockPos pos) {
         var state = level.getBlockState(pos);
-        return state.is(SmeltingBlocks.INGOT_MOULD.get()) && MouldStandBlock.isPortable(state)
-                && level.getBlockEntity(pos) instanceof MouldStandEntity mould && mould.volume() == 0
-                ? MouldStandBlock.capacity(state) : 0;
+        return state.is(SmeltingBlocks.PLACED_CAST.get())
+                && level.getBlockEntity(pos) instanceof PlacedMouldEntity mould && mould.volume() == 0
+                ? PlacedMouldBlock.capacity(state) : 0;
     }
 
-    public static int pourIntoStand(Level level, BlockPos pos, CompoundTag alloy, int availableIngots) {
+    public static int pourThroughFaucet(Level level, BlockPos pos, CompoundTag alloy, int availableIngots, net.minecraft.core.Direction outletFace) {
         var state = level.getBlockState(pos);
-        if (!state.is(SmeltingBlocks.INGOT_MOULD.get()) || MouldStandBlock.isPortable(state)
-                || MouldStandBlock.capacity(state) != 0) return 0;
+        var open = net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN;
+        if (!(state.getBlock() instanceof FaucetBlock) || !state.getValue(open)
+                || state.getValue(FaucetBlock.FACING) != outletFace || !state.canSurvive(level, pos)) return 0;
         BlockPos below = pos.below();
         int capacity = emptyPlacedMouldCapacity(level, below);
         int cost = capacity / MetalVolume.INGOT;
         if (cost == 0 || availableIngots < cost
-                || !(level.getBlockEntity(below) instanceof MouldStandEntity mould)) return 0;
+                || !(level.getBlockEntity(below) instanceof PlacedMouldEntity mould)) return 0;
         boolean block = capacity == MetalVolume.BLOCK;
         mould.loadCast(filledMould(alloy, 1, block), capacity);
+        level.setBlockAndUpdate(pos, state.setValue(open, false));
         return cost;
     }
 
@@ -75,11 +77,11 @@ public final class AlloyCasting {
     }
 
     private static boolean emptyMould(ItemStack stack) {
-        return stack.is(SmeltingBlocks.INGOT_CAST.get()) && !MouldStandEntity.castData(stack).contains("CastMetal");
+        return stack.is(SmeltingBlocks.INGOT_CAST.get()) && !PlacedMouldEntity.castData(stack).contains("CastMetal");
     }
 
     static ItemStack unmould(boolean block, String metal, int volume, CompoundTag alloy) {
-        if (!METAL.equals(metal)) return MouldStandBlock.solidifiedCast(block, metal, volume);
+        if (!METAL.equals(metal)) return PlacedMouldBlock.solidifiedCast(block, metal, volume);
         if (volume != (block ? MetalVolume.BLOCK : MetalVolume.INGOT) || alloy.isEmpty()) return ItemStack.EMPTY;
         ItemStack ingot = new ItemStack(block ? AlloyTrial.ALLOY_BLOCK.get() : AlloyTrial.ALLOY_INGOT.get());
         CustomData.update(DataComponents.CUSTOM_DATA, ingot, tag -> tag.put(DATA, alloy.copy()));

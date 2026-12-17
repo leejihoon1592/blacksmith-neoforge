@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "#fire", "fire": "minecraft:block/furnace_front_on"},
+  "elements": [
+    {"from":[4,5,1.9],"to":[12,7,2],"faces":{"north":{"texture":"#fire","uv":[4,11,12,12]}}},
+    {"from":[3,2,1.9],"to":[13,5,2],"faces":{"north":{"texture":"#fire","uv":[3,12,13,15]}}}
+  ]
+}

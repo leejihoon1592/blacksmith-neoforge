@@ -39,8 +39,8 @@ final class UnmouldRecipe extends CustomRecipe {
             }
         }
         if (!hammer || cast.isEmpty()) return ItemStack.EMPTY;
-        var data = MouldStandEntity.castData(cast);
-        if (data.getInt("CastCoolingTicks") < MouldStandEntity.COOLING_TICKS) return ItemStack.EMPTY;
+        var data = PlacedMouldEntity.castData(cast);
+        if (data.getInt("CastCoolingTicks") < PlacedMouldEntity.COOLING_TICKS) return ItemStack.EMPTY;
         return AlloyCasting.unmould(false, data.getString("CastMetal"),
                 data.getInt("CastVolume"), data.getCompound(AlloyCasting.DATA));
     }

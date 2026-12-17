@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 
 @EventBusSubscriber(modid = "blacksmith", value = Dist.CLIENT)
-public final class MouldContentsRenderer implements BlockEntityRenderer<MouldStandEntity> {
+public final class MouldContentsRenderer implements BlockEntityRenderer<PlacedMouldEntity> {
     private static final ResourceLocation SURFACE = ResourceLocation.fromNamespaceAndPath(
             "blacksmith", "textures/block/cast_metal_surface.png");
     private static final int YELLOW = 0xFFE469;
@@ -24,13 +24,13 @@ public final class MouldContentsRenderer implements BlockEntityRenderer<MouldSta
     private static final float SURFACE_HEIGHT = 0.187F;
     @SubscribeEvent
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(SmeltingBlocks.MOULD_STAND_ENTITY.get(), context -> new MouldContentsRenderer());
+        event.registerBlockEntityRenderer(SmeltingBlocks.PLACED_MOULD_ENTITY.get(), context -> new MouldContentsRenderer());
     }
 
     @Override
-    public void render(MouldStandEntity mould, float partialTick, PoseStack poses,
+    public void render(PlacedMouldEntity mould, float partialTick, PoseStack poses,
                        MultiBufferSource buffers, int light, int overlay) {
-        if (mould.volume() <= 0 || MouldStandBlock.capacity(mould.getBlockState()) != MetalVolume.INGOT) return;
+        if (mould.volume() <= 0 || PlacedMouldBlock.capacity(mould.getBlockState()) != MetalVolume.INGOT) return;
 
         float progress = mould.coolingProgress(partialTick);
         int finalColor = mould.alloy().contains("Color") ? mould.alloy().getInt("Color") : ingotColor(mould.metal());

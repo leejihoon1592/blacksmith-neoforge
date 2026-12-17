@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"minecraft:block/polished_andesite"}}}
+{"variants":{"axis=z":{"model":"blacksmith:block/bellows_inlet"},"axis=x":{"model":"blacksmith:block/bellows_inlet","y":90}}}

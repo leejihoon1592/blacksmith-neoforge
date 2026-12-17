@@ -51,7 +51,7 @@ public final class AlloyTrial {
 
     private static boolean isStructurePart(BlockState state) {
         return state.is(Blocks.BRICKS) || state.is(CRUCIBLE.get())
-                || state.is(SmeltingBlocks.BELLOWS_INLET.get()) || state.is(SmeltingBlocks.FIREBOX.get());
+                || SmeltingBlocks.matchesPart(state, SmeltingBlocks.BELLOWS_INLET.get()) || SmeltingBlocks.matchesPart(state, SmeltingBlocks.REFRACTORY_FIREBOX.get());
     }
 
     public static final DeferredHolder<Item, Item> ALLOY_INGOT = BlacksmithMod.ITEMS.register(

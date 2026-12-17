@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "blacksmith:block/nether_refractory_spout",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "blacksmith:block/nether_refractory_spout",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "blacksmith:block/nether_refractory_spout",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "blacksmith:block/nether_refractory_spout",
+      "y": 270
+    }
+  }
+}

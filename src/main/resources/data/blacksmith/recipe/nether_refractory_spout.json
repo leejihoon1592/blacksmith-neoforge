@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["B B", "B B", "B B"],
+  "key": {
+    "B": { "item": "blacksmith:nether_refractory_brick" }
+  },
+  "result": { "id": "blacksmith:nether_refractory_spout", "count": 1 }
+}

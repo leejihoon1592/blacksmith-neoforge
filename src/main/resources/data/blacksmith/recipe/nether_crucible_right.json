@@ -1,0 +1,17 @@
+{
+  "type": "blacksmith:crucible_half",
+  "pattern": [
+    "  D",
+    "  D",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "blacksmith:nether_refractory_brick_dough"
+    }
+  },
+  "result": {
+    "id": "blacksmith:nether_crucible_right",
+    "count": 1
+  }
+}

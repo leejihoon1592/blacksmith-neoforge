@@ -64,24 +64,21 @@ public final class BuildingChimneyRenderer implements BlockEntityRenderer<Buildi
                                     MultiBufferSource buffers, int light, int overlay) {
         var opening = buffers.getBuffer(RenderType.entityCutout(TOP));
         var pose = poses.last();
-        // Keep a three-pixel rim on the outside only. Interior tiles use the dark center.
-        boolean west = square == null || square.x() == 0;
-        boolean east = square == null || square.x() == square.size() - 1;
-        boolean north = square == null || square.z() == 0;
-        boolean south = square == null || square.z() == square.size() - 1;
+        // Map the entire opening to one gradient, excluding the cover rim.
+        int size = square == null ? 1 : square.size();
+        int tileX = square == null ? 0 : square.x();
+        int tileZ = square == null ? 0 : square.z();
         float inset = 3 / 16F;
-        float uv = square == null ? inset : 5 / 16F;
+        float scale = (1 - 2 * inset) / (size - 2 * inset);
         for (int i = 0; i < 4; i++) {
             boolean right = top ? i >= 2 : i < 2;
             boolean bottom = i == 1 || i == 2;
-            boolean edgeX = right ? east : west;
-            boolean edgeZ = bottom ? south : north;
-            float x = edgeX ? inset : 0;
-            float z = edgeZ ? inset : 0;
-            float u = edgeX ? uv : 0.5F;
-            float v = edgeZ ? uv : 0.5F;
-            opening.addVertex(pose, right ? 1 - x : x, top ? 1.001F : -0.001F, bottom ? 1 - z : z)
-                    .setColor(-1).setUv(right ? 1 - u : u, bottom ? 1 - v : v)
+            float x = right ? (tileX == size - 1 ? 1 - inset : 1) : (tileX == 0 ? inset : 0);
+            float z = bottom ? (tileZ == size - 1 ? 1 - inset : 1) : (tileZ == 0 ? inset : 0);
+            float u = inset + (tileX + x - inset) * scale;
+            float v = inset + (tileZ + z - inset) * scale;
+            opening.addVertex(pose, x, top ? 1.001F : -0.001F, z)
+                    .setColor(-1).setUv(u, v)
                     .setOverlay(overlay).setLight(light).setNormal(pose, 0, top ? 1 : -1, 0);
         }
     }

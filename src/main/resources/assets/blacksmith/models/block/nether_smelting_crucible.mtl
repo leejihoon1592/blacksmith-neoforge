@@ -1,0 +1,11 @@
+newmtl body
+Kd 0.89 0.89 0.89
+map_Kd minecraft:block/gray_terracotta
+
+newmtl lip
+Kd 1 1 1
+map_Kd minecraft:block/gray_terracotta
+
+newmtl inside
+Kd 0.54 0.54 0.54
+map_Kd minecraft:block/gray_terracotta

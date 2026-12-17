@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "D D",
+    "D D",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "blacksmith:refractory_brick_dough"
+    }
+  },
+  "result": {
+    "id": "blacksmith:smelting_crucible_dough",
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent":"minecraft:block/block",
+  "loader":"neoforge:obj",
+  "model":"blacksmith:models/block/refractory_faucet.obj",
+  "flip_v":true,
+  "automatic_culling":false,
+  "emissive_ambient":false,
+  "textures":{"particle":"minecraft:block/gray_concrete"}
+}

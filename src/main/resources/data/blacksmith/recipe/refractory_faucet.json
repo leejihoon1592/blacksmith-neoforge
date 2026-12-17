@@ -1,0 +1,6 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "pattern":[ " II","I I"," I "],
+  "key":{"I":{"item":"minecraft:iron_ingot"}},
+  "result":{"id":"blacksmith:refractory_faucet","count":1}
+}

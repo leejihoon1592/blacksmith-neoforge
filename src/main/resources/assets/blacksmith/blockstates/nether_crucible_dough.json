@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "blacksmith:block/nether_crucible_dough_quarter",
+      "y": 0
+    },
+    "part=1": {
+      "model": "blacksmith:block/nether_crucible_dough_quarter",
+      "y": 90
+    },
+    "part=2": {
+      "model": "blacksmith:block/nether_crucible_dough_quarter",
+      "y": 270
+    },
+    "part=3": {
+      "model": "blacksmith:block/nether_crucible_dough_quarter",
+      "y": 180
+    }
+  }
+}
