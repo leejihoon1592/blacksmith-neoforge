@@ -1,0 +1,26 @@
+{
+  "type": "blacksmith:crucible_half",
+  "pattern": [
+    "W W",
+    "L R",
+    " B "
+  ],
+  "key": {
+    "W": {
+      "item": "blacksmith:alloy_furnace_crucible_wall"
+    },
+    "L": {
+      "item": "blacksmith:alloy_furnace_crucible_left"
+    },
+    "R": {
+      "item": "blacksmith:alloy_furnace_crucible_right"
+    },
+    "B": {
+      "item": "blacksmith:alloy_furnace_crucible_base"
+    }
+  },
+  "result": {
+    "id": "blacksmith:alloy_furnace_crucible_dough",
+    "count": 1
+  }
+}

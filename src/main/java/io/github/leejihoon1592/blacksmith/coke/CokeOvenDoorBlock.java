@@ -48,7 +48,7 @@ final class CokeOvenDoorBlock extends DoorBlock {
             var oven = CokeOvenStructure.atDoor(level, pos, state);
             player.displayClientMessage(oven == null
                     ? Component.translatable("smelting.blacksmith.coke_oven_incomplete")
-                    : Component.translatable("smelting.blacksmith.coke_oven_formed", oven.height(), 9 * (oven.height() - 2)), true);
+                    : Component.translatable("smelting.blacksmith.coke_oven_formed", oven.height(), oven.volume()), true);
         }
         return result;
     }

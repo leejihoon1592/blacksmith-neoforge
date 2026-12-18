@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:polished_blackstone"
+      "item": "blacksmith:polished_blackstone_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:polished_blackstone_quarter",
-    "count": 4
+    "count": 2
   }
 }

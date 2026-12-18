@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "blacksmith:block/nether_refractory_bricks",
+    "side": "blacksmith:block/nether_refractory_bricks",
+    "top": "blacksmith:block/nether_refractory_bricks"
+  }
+}

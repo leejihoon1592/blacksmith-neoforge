@@ -1,0 +1,6 @@
+{
+  "parent": "blacksmith:block/refractory_smelting_furnace",
+  "textures": {
+    "brick": "blacksmith:block/carbon_refractory_bricks"
+  }
+}

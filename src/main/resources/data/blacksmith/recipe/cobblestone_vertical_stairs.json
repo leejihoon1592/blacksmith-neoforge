@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "QQ",
-    "Q "
+    "BBB",
+    "BB ",
+    "B  "
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:cobblestone_quarter"
+    "B": {
+      "item": "minecraft:cobblestone"
     }
   },
   "result": {
     "id": "blacksmith:cobblestone_vertical_stairs",
-    "count": 1
+    "count": 4
   }
 }

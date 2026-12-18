@@ -1,0 +1,211 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "surface": "dirt",
+        "type": "bottom"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_dirt_bottom"
+      }
+    },
+    {
+      "when": {
+        "surface": "dirt",
+        "type": "top"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_dirt_top"
+      }
+    },
+    {
+      "when": {
+        "surface": "dirt",
+        "type": "double"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_dirt_double"
+      }
+    },
+    {
+      "when": {
+        "surface": "grass",
+        "type": "bottom"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_grass_bottom"
+      }
+    },
+    {
+      "when": {
+        "surface": "grass",
+        "type": "top"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_grass_top"
+      }
+    },
+    {
+      "when": {
+        "surface": "grass",
+        "type": "double"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_grass_double"
+      }
+    },
+    {
+      "when": {
+        "surface": "podzol",
+        "type": "bottom"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_podzol_bottom"
+      }
+    },
+    {
+      "when": {
+        "surface": "podzol",
+        "type": "top"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_podzol_top"
+      }
+    },
+    {
+      "when": {
+        "surface": "podzol",
+        "type": "double"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_podzol_double"
+      }
+    },
+    {
+      "when": {
+        "surface": "mycelium",
+        "type": "bottom"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_mycelium_bottom"
+      }
+    },
+    {
+      "when": {
+        "surface": "mycelium",
+        "type": "top"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_mycelium_top"
+      }
+    },
+    {
+      "when": {
+        "surface": "mycelium",
+        "type": "double"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_mycelium_double"
+      }
+    },
+    {
+      "when": {
+        "surface": "path",
+        "type": "bottom"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_path_bottom"
+      }
+    },
+    {
+      "when": {
+        "surface": "path",
+        "type": "top"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_path_top"
+      }
+    },
+    {
+      "when": {
+        "surface": "path",
+        "type": "double"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_path_double"
+      }
+    },
+    {
+      "when": {
+        "type": "bottom",
+        "root": "oak"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_root_oak"
+      }
+    },
+    {
+      "when": {
+        "type": "bottom",
+        "root": "spruce"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_root_spruce"
+      }
+    },
+    {
+      "when": {
+        "type": "bottom",
+        "root": "birch"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_root_birch"
+      }
+    },
+    {
+      "when": {
+        "type": "bottom",
+        "root": "jungle"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_root_jungle"
+      }
+    },
+    {
+      "when": {
+        "type": "bottom",
+        "root": "acacia"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_root_acacia"
+      }
+    },
+    {
+      "when": {
+        "type": "bottom",
+        "root": "dark_oak"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_root_dark_oak"
+      }
+    },
+    {
+      "when": {
+        "type": "bottom",
+        "root": "cherry"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_root_cherry"
+      }
+    },
+    {
+      "when": {
+        "type": "bottom",
+        "root": "mangrove"
+      },
+      "apply": {
+        "model": "blacksmith:block/dirt_slab_root_mangrove"
+      }
+    }
+  ]
+}

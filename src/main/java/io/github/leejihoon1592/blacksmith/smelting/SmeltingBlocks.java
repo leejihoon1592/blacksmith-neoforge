@@ -31,15 +31,22 @@ public final class SmeltingBlocks {
     static final DeferredHolder<Block, Block> FORGE_HEARTH = BlacksmithMod.BLOCKS.register(
             "forge_hearth", () -> new ForgeHearthBlock(properties().noOcclusion().lightLevel(
                     state -> state.getValue(ForgeHearthBlock.LIT) ? 11 : 0)));
+    static final DeferredHolder<Block, Block> CARBON_FORGE_HEARTH = BlacksmithMod.BLOCKS.register(
+            "carbon_forge_hearth", () -> new ForgeHearthBlock(properties().noOcclusion().lightLevel(
+                    state -> state.getValue(ForgeHearthBlock.LIT) ? 11 : 0)));
 
     static final DeferredHolder<Block, Block> BRICK_FURNACE =
             BlacksmithMod.BLOCKS.register("refractory_smelting_furnace", () -> new SmeltingFurnaceBlock(properties()));
     static final DeferredHolder<Block, Block> NETHER_BRICK_FURNACE =
             BlacksmithMod.BLOCKS.register("nether_refractory_smelting_furnace", () -> new SmeltingFurnaceBlock(properties()));
+    static final DeferredHolder<Block, Block> CARBON_BRICK_FURNACE =
+            BlacksmithMod.BLOCKS.register("carbon_refractory_smelting_furnace", () -> new SmeltingFurnaceBlock(properties()));
     static final DeferredHolder<Block, Block> BRICK_SPOUT =
             BlacksmithMod.BLOCKS.register("refractory_spout", () -> new BrickSpoutBlock(properties()));
     static final DeferredHolder<Block, Block> NETHER_BRICK_SPOUT =
             BlacksmithMod.BLOCKS.register("nether_refractory_spout", () -> new BrickSpoutBlock(properties()));
+    static final DeferredHolder<Block, Block> CARBON_BRICK_SPOUT =
+            BlacksmithMod.BLOCKS.register("carbon_refractory_spout", () -> new BrickSpoutBlock(properties()));
     static final DeferredHolder<Block, Block> FAUCET =
             BlacksmithMod.BLOCKS.register("refractory_faucet", () -> new FaucetBlock(properties().noOcclusion()));
     static final DeferredHolder<Block, Block> PLACED_CAST = BlacksmithMod.BLOCKS.register("placed_cast", () -> new PlacedMouldBlock(properties().noOcclusion()));
@@ -49,8 +56,12 @@ public final class SmeltingBlocks {
     static final DeferredHolder<Block, Block> NETHER_REFRACTORY_FIREBOX =
             BlacksmithMod.BLOCKS.register("nether_refractory_firebox", () -> new FireboxBlock(properties().lightLevel(
                     state -> state.getValue(FireboxBlock.LIT) ? 13 : 0)));
+    static final DeferredHolder<Block, Block> CARBON_REFRACTORY_FIREBOX =
+            BlacksmithMod.BLOCKS.register("carbon_refractory_firebox", () -> new FireboxBlock(properties().lightLevel(
+                    state -> state.getValue(FireboxBlock.LIT) ? 13 : 0)));
     public static final DeferredHolder<Block, Block> BELLOWS_INLET = inlet("bellows_inlet");
     static final DeferredHolder<Block, Block> NETHER_BELLOWS_INLET = inlet("nether_bellows_inlet");
+    static final DeferredHolder<Block, Block> CARBON_BELLOWS_INLET = inlet("carbon_bellows_inlet");
     static final DeferredHolder<Block, Block> BELLOWS = BlacksmithMod.BLOCKS.register("bellows", () -> new BellowsBlock(properties().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     static final DeferredHolder<Item, Item> SOLIDIFIED_METAL =
@@ -65,15 +76,15 @@ public final class SmeltingBlocks {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, BlacksmithMod.MODID);
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ForgeHearthEntity>> FORGE_HEARTH_ENTITY =
             ENTITIES.register("forge_hearth", () -> BlockEntityType.Builder.of(
-                    ForgeHearthEntity::new, FORGE_HEARTH.get()).build(null));
+                    ForgeHearthEntity::new, FORGE_HEARTH.get(), CARBON_FORGE_HEARTH.get()).build(null));
 
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FireboxEntity>> FIREBOX_ENTITY =
             ENTITIES.register("firebox", () -> BlockEntityType.Builder.of(FireboxEntity::new,
-                    REFRACTORY_FIREBOX.get(), NETHER_REFRACTORY_FIREBOX.get()).build(null));
+                    REFRACTORY_FIREBOX.get(), NETHER_REFRACTORY_FIREBOX.get(), CARBON_REFRACTORY_FIREBOX.get()).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmeltingFurnaceEntity>> FURNACE_ENTITY =
             ENTITIES.register("smelting_furnace",
                     () -> BlockEntityType.Builder.of(SmeltingFurnaceEntity::new,
-                            BRICK_FURNACE.get(), NETHER_BRICK_FURNACE.get()).build(null));
+                            BRICK_FURNACE.get(), NETHER_BRICK_FURNACE.get(), CARBON_BRICK_FURNACE.get()).build(null));
 
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlacedMouldEntity>> PLACED_MOULD_ENTITY =
             ENTITIES.register("placed_cast",
@@ -108,8 +119,10 @@ public final class SmeltingBlocks {
         RECIPE_SERIALIZERS.register(bus);
         item("refractory_smelting_furnace", BRICK_FURNACE);
         item("nether_refractory_smelting_furnace", NETHER_BRICK_FURNACE);
+        item("carbon_refractory_smelting_furnace", CARBON_BRICK_FURNACE);
         item("refractory_spout", BRICK_SPOUT);
         item("nether_refractory_spout", NETHER_BRICK_SPOUT);
+        item("carbon_refractory_spout", CARBON_BRICK_SPOUT);
         item("refractory_faucet", FAUCET);
         item("smelting_crucible", SMELTING_CRUCIBLE);
         for (String id : new String[]{"nether_crucible_left", "nether_crucible_right"}) {
@@ -117,10 +130,13 @@ public final class SmeltingBlocks {
         }
         item("bellows_inlet", BELLOWS_INLET);
         item("nether_bellows_inlet", NETHER_BELLOWS_INLET);
+        item("carbon_bellows_inlet", CARBON_BELLOWS_INLET);
         item("bellows", BELLOWS);
         item("refractory_firebox", REFRACTORY_FIREBOX);
         item("nether_refractory_firebox", NETHER_REFRACTORY_FIREBOX);
+        item("carbon_refractory_firebox", CARBON_REFRACTORY_FIREBOX);
         item("forge_hearth", FORGE_HEARTH);
+        item("carbon_forge_hearth", CARBON_FORGE_HEARTH);
     }
 
     private static DeferredHolder<Block, Block> inlet(String id) {

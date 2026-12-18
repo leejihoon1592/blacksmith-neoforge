@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:waxed_oxidized_cut_copper"
+      "item": "blacksmith:waxed_oxidized_cut_copper_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:waxed_oxidized_cut_copper_quarter",
-    "count": 4
+    "count": 2
   }
 }

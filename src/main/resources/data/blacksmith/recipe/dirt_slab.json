@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:dirt"
+    }
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "blacksmith:dirt_slab",
+    "count": 6
+  }
+}

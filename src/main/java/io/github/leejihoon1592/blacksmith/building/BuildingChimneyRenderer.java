@@ -5,6 +5,15 @@ import io.github.leejihoon1592.blacksmith.BlacksmithMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -42,10 +51,11 @@ public final class BuildingChimneyRenderer implements BlockEntityRenderer<Buildi
         long seed = state.getSeed(pos);
         var random = RandomSource.create(seed);
         var data = model.getModelData(level, pos, state, ModelData.EMPTY);
+        var view = new CoverView(level);
         for (var layer : model.getRenderTypes(state, random, data)) {
             var target = layer == RenderType.translucent() ? RenderType.translucentMovingBlock() : layer;
             poses.pushPose();
-            renderer.getModelRenderer().tesselateBlock(level, model, state, pos, poses, buffers.getBuffer(target),
+            renderer.getModelRenderer().tesselateBlock(view, model, state, pos, poses, buffers.getBuffer(target),
                     true, random, seed, overlay, data, layer);
             poses.popPose();
         }
@@ -58,6 +68,26 @@ public final class BuildingChimneyRenderer implements BlockEntityRenderer<Buildi
             drawOpening(chimney.bottomOpening(), false, poses, buffers,
                     LevelRenderer.getLightColor(level, pos.below()), overlay);
         }
+    }
+
+    // Present the visible materials to vanilla Block.shouldRenderFace, including partial covers.
+    private record CoverView(Level level) implements BlockAndTintGetter {
+        @Override public BlockState getBlockState(BlockPos pos) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(BuildingChimneyBlock.BLOCK.get())
+                    && level.getBlockEntity(pos) instanceof BuildingChimneyEntity chimney) {
+                BlockState cover = chimney.cover();
+                return cover == null ? Blocks.WHITE_CONCRETE.defaultBlockState() : cover;
+            }
+            return state;
+        }
+        @Override public BlockEntity getBlockEntity(BlockPos pos) { return level.getBlockEntity(pos); }
+        @Override public FluidState getFluidState(BlockPos pos) { return level.getFluidState(pos); }
+        @Override public int getHeight() { return level.getHeight(); }
+        @Override public int getMinBuildHeight() { return level.getMinBuildHeight(); }
+        @Override public float getShade(Direction dir, boolean shade) { return level.getShade(dir, shade); }
+        @Override public LevelLightEngine getLightEngine() { return level.getLightEngine(); }
+        @Override public int getBlockTint(BlockPos pos, ColorResolver resolver) { return level.getBlockTint(pos, resolver); }
     }
 
     private static void drawOpening(BuildingChimneyEntity.Opening square, boolean top, PoseStack poses,

@@ -16,13 +16,16 @@
       ],
       "faces": {
         "up": {
-          "texture": "#planks"
+          "texture": "#planks",
+          "cullface": "up"
         },
         "down": {
-          "texture": "#planks"
+          "texture": "#planks",
+          "cullface": "down"
         },
         "north": {
-          "texture": "#planks"
+          "texture": "#planks",
+          "cullface": "north"
         },
         "south": {
           "texture": "#planks"
@@ -31,7 +34,8 @@
           "texture": "#planks"
         },
         "west": {
-          "texture": "#planks"
+          "texture": "#planks",
+          "cullface": "west"
         }
       }
     }

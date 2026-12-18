@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:weathered_cut_copper_quarter"
+    "B": {
+      "item": "minecraft:weathered_cut_copper"
     }
   },
   "result": {
-    "id": "blacksmith:weathered_cut_copper_vertical_slab"
+    "id": "blacksmith:weathered_cut_copper_vertical_slab",
+    "count": 6
   }
 }

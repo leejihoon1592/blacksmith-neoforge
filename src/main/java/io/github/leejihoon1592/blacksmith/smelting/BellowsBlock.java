@@ -124,7 +124,7 @@ final class BellowsBlock extends HorizontalDirectionalBlock {
         for (Direction direction : new Direction[]{facing, facing.getClockWise(),
                 facing.getCounterClockWise(), facing.getOpposite()}) {
             BlockState target = context.getLevel().getBlockState(context.getClickedPos().relative(direction));
-            if (BellowsInletBlock.accepts(target, direction) || target.is(SmeltingBlocks.FORGE_HEARTH.get())) {
+            if (BellowsInletBlock.accepts(target, direction) || target.getBlock() instanceof ForgeHearthBlock) {
                 return placement(context, direction);
             }
         }
@@ -203,6 +203,9 @@ final class BellowsBlock extends HorizontalDirectionalBlock {
         if (BellowsInletBlock.accepts(level.getBlockState(inlet), towardInlet)) {
             SmeltingFurnaceEntity furnace = SmeltingFurnaceBlock.forInlet(level, inlet);
             if (furnace != null) furnace.pumpBellows(heat);
+            else if (level.getBlockState(inlet).is(SmeltingBlocks.CARBON_BELLOWS_INLET.get())
+                    && level.getBlockEntity(inlet.relative(towardInlet)) instanceof ForgeHearthEntity hearth
+                    && hearth.getBlockState().is(SmeltingBlocks.CARBON_FORGE_HEARTH.get())) hearth.pumpBellows(heat);
         }
     }
 

@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "QQ",
-    "Q "
+    "BBB",
+    "BB ",
+    "B  "
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:cobbled_deepslate_quarter"
+    "B": {
+      "item": "minecraft:cobbled_deepslate"
     }
   },
   "result": {
     "id": "blacksmith:cobbled_deepslate_vertical_stairs",
-    "count": 1
+    "count": 4
   }
 }

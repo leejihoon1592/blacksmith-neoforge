@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    "BIB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "blacksmith:carbon_refractory_brick"
+    },
+    "I": {
+      "item": "blacksmith:carbon_bellows_inlet"
+    }
+  },
+  "result": {
+    "id": "blacksmith:carbon_forge_hearth"
+  }
+}

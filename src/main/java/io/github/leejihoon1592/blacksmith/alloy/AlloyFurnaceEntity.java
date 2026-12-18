@@ -8,19 +8,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.Containers;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class AlloyFurnaceEntity extends BlockEntity {
+public final class AlloyFurnaceEntity extends AlloyController {
     private SmeltingFuel fuel = SmeltingFuel.restore("standard");
-    final SimpleContainer inputs = new SimpleContainer(AlloyTrialMenu.SLOTS);
-    AlloyBatch batch = new AlloyBatch();
     private boolean crucibleMounted;
-    private int poured;
     private int temperature;
     private int burnTicks;
     private Direction checkedFront;
@@ -68,7 +61,6 @@ public final class AlloyFurnaceEntity extends BlockEntity {
 
     AlloyFurnaceEntity(BlockPos pos, BlockState state) {
         super(AlloyTrial.FURNACE_ENTITY.get(), pos, state);
-        inputs.addListener(container -> setChanged());
     }
 
     boolean hasMountedCrucible() { return crucibleMounted; }
@@ -76,34 +68,6 @@ public final class AlloyFurnaceEntity extends BlockEntity {
     void setCrucibleMounted(boolean mounted) {
         crucibleMounted = mounted;
         setChanged();
-    }
-
-    void resetFailedBatch() {
-        if (!batch.failed()) return;
-        inputs.clearContent();
-        batch = new AlloyBatch();
-        poured = 0;
-        setChanged();
-    }
-
-    void dropInputs(Level level) {
-        if (batch.failed()) return;
-        if (batch.status() != AlloyBatch.Status.SUCCEEDED) {
-            if (batch.status() == AlloyBatch.Status.ACTIVE
-                    && batch.progress().stream().noneMatch(charge -> charge.meltedTicks() > 0)) {
-                Containers.dropContents(level, worldPosition, inputs);
-            }
-        } else {
-            batch.result().ifPresent(result -> {
-                var data = AlloyTrialMenu.castingData(result, AlloyTrialMenu.calculateProperties(inputs));
-                Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
-                        AlloyCasting.filledMoulds(data, remainingPours()));
-            });
-        }
-    }
-
-    int remainingPours() {
-        return batch.status() == AlloyBatch.Status.SUCCEEDED ? batch.metalCount() - poured : 0;
     }
 
     public static boolean pourFromFaucet(Level level, BlockPos tap, Direction front) {
@@ -119,23 +83,11 @@ public final class AlloyFurnaceEntity extends BlockEntity {
 
     private Direction front() { return getBlockState().getValue(AlloyFurnaceBlock.FACING); }
 
-    boolean pour(CompoundTag data) {
-        if (level == null || remainingPours() <= 0) return false;
-        BlockPos tap = worldPosition.relative(front()).relative(front().getCounterClockWise());
-        if (!level.hasChunkAt(tap)) return false;
-        int transferred = AlloyCasting.pourThroughFaucet(level, tap, data, remainingPours(), front());
-        if (transferred == 0) return false;
-        poured += transferred;
-        if (remainingPours() == 0) {
-            inputs.clearContent();
-            batch = new AlloyBatch(batch.metalCount());
-            poured = 0;
-        }
-        setChanged();
-        return true;
+    @Override protected boolean pour(CompoundTag data) {
+        return transfer(worldPosition.relative(front()).relative(front().getCounterClockWise()), front(), data);
     }
 
-    int temperature() { return temperature; }
+    @Override protected int temperature() { return temperature; }
 
     public boolean pumpFrom(BlockPos bellows, int heat) {
         var front = getBlockState().getValue(AlloyFurnaceBlock.FACING);
@@ -183,13 +135,8 @@ public final class AlloyFurnaceEntity extends BlockEntity {
         tag.putInt("Temperature", temperature);
         tag.putInt("BurnTicks", burnTicks);
         tag.putString("Fuel", fuel.savedName());
-        tag.put("Batch", batch.save());
-        tag.putInt("Poured", poured);
         tag.putBoolean("CrucibleMounted", crucibleMounted);
-        for (int i = 0; i < inputs.getContainerSize(); i++) {
-            ItemStack stack = inputs.getItem(i);
-            if (!stack.isEmpty()) tag.put("Input" + i, stack.save(registries));
-        }
+        saveAlloy(tag, registries);
     }
 
     @Override
@@ -199,10 +146,6 @@ public final class AlloyFurnaceEntity extends BlockEntity {
         burnTicks = Math.max(0, tag.getInt("BurnTicks"));
         fuel = SmeltingFuel.restore(tag.getString("Fuel"));
         crucibleMounted = tag.getBoolean("CrucibleMounted");
-        batch = AlloyBatch.load(tag.getCompound("Batch"));
-        poured = Math.clamp(tag.getInt("Poured"), 0, Math.max(0, batch.metalCount() - 1));
-        for (int i = 0; i < inputs.getContainerSize(); i++) {
-            inputs.setItem(i, ItemStack.parseOptional(registries, tag.getCompound("Input" + i)));
-        }
+        loadAlloy(tag, registries);
     }
 }

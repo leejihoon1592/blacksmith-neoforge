@@ -32,7 +32,7 @@ public final class ForgingAnvilEntity extends BlockEntity {
             ItemStack stack = workpieces.getItem(slot);
             if (stack.isEmpty()) continue;
             count++;
-            var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(PROGRESS);
+            var tag = billetProgress(stack);
             if (ForgingGrid.isBillet(stack)) return model.equals(tag.getString("Model")) ? tag : new CompoundTag();
             int member = tag.getInt("Member");
             if (!model.equals(tag.getString("Model")) || !tag.hasUUID("Job")

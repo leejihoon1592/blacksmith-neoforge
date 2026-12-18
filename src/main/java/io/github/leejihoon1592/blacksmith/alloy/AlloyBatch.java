@@ -83,9 +83,11 @@ public final class AlloyBatch {
         return true;
     }
 
-    public void tick(double temperature) {
+    public void tick(double temperature) { tick(temperature, 0); }
+
+    void tick(double temperature, int extraSeconds) {
         if (status != Status.ACTIVE) return;
-        if (ticksSinceFirstMelt >= 0 && ++ticksSinceFirstMelt > rule.seconds() * TICKS_PER_SECOND) {
+        if (ticksSinceFirstMelt >= 0 && ++ticksSinceFirstMelt > (rule.seconds() + extraSeconds) * TICKS_PER_SECOND) {
             status = Status.TIMED_OUT;
             return;
         }

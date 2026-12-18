@@ -2,31 +2,25 @@ package io.github.leejihoon1592.blacksmith.research.polish;
 
 import io.github.leejihoon1592.blacksmith.item.MetalIngotItem;
 import io.github.leejihoon1592.blacksmith.item.ObservationItem;
-import io.github.leejihoon1592.blacksmith.research.ResearchSupplies;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import io.github.leejihoon1592.blacksmith.research.MaterialTestMenu;
 import io.github.leejihoon1592.blacksmith.research.ResearchBlockEntity;
 import io.github.leejihoon1592.blacksmith.research.ResearchRegistry;
+import io.github.leejihoon1592.blacksmith.research.ResearchSupplies;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 
-public final class PolishResearchMenu extends AbstractContainerMenu {
+public final class PolishResearchMenu extends MaterialTestMenu {
     static final int MIN_FORCE = 0;
     static final int MAX_FORCE = 30;
     static final int START = 31;
     static final int APPLY = 32;
     static final int MAX_ATTEMPTS = 4;
-    private static final int SAMPLE_SLOT = 7;
-    private static final int PAPER_SLOT = 8;
-    private static final int PEN_SLOT = 9;
-    private static final int STATION_SLOTS = 3 + MAX_ATTEMPTS;
     private static final String ATTEMPTS_KEY = "PolishAttempts";
     private final Container station;
     private final DataSlot force = addDataSlot(DataSlot.standalone());
@@ -49,33 +43,9 @@ public final class PolishResearchMenu extends AbstractContainerMenu {
         this.station = station;
         this.viewer = inventory.player;
         elapsed.set(-1);
-        addSlot(new Slot(station, SAMPLE_SLOT, 32, 49) {
-            @Override public boolean mayPlace(ItemStack stack) {
-                return stack.getItem() instanceof MetalIngotItem;
-            }
-
-            @Override public int getMaxStackSize() { return 1; }
-        });
-        addSlot(new Slot(station, PAPER_SLOT, 57, 49) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(Items.PAPER); }
-        });
-        addSlot(new Slot(station, PEN_SLOT, 82, 49) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(ResearchRegistry.PEN.get()); }
-            @Override public int getMaxStackSize() { return 1; }
-        });
-        for (int i = 0; i < MAX_ATTEMPTS; i++) {
-            addSlot(new Slot(station, i + 1, 222 + i * 22, 79) {
-                @Override public boolean mayPlace(ItemStack stack) { return false; }
-            });
-        }
-        for (int row = 0; row < 3; row++) {
-            for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, 79 + column * 18, 154 + row * 18));
-            }
-        }
-        for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 79 + column * 18, 212));
-        }
+        addInputs(station, 32, 57, 82, 49, true);
+        addOutputs(station, MAX_ATTEMPTS, 222, 79, 22);
+        addPlayerSlots(inventory);
     }
 
     int force() { return force.get(); }
@@ -167,17 +137,4 @@ public final class PolishResearchMenu extends AbstractContainerMenu {
         return station.stillValid(player);
     }
 
-    @Override public ItemStack quickMoveStack(Player player, int index) {
-        if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-        Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getItem();
-        ItemStack original = stack.copy();
-        if (!(index < STATION_SLOTS ? moveItemStackTo(stack, STATION_SLOTS, slots.size(), true)
-                : moveItemStackTo(stack, 0, STATION_SLOTS, false))) return ItemStack.EMPTY;
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
-        slot.onTake(player, stack);
-        return original;
-    }
 }

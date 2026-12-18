@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:deepslate_tiles"
+      "item": "blacksmith:deepslate_tiles_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:deepslate_tiles_quarter",
-    "count": 4
+    "count": 2
   }
 }

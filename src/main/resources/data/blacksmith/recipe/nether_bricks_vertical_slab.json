@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:nether_bricks_quarter"
+    "B": {
+      "item": "minecraft:nether_bricks"
     }
   },
   "result": {
-    "id": "blacksmith:nether_bricks_vertical_slab"
+    "id": "blacksmith:nether_bricks_vertical_slab",
+    "count": 6
   }
 }

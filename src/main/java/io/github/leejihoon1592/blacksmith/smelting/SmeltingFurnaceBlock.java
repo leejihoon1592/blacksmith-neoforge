@@ -20,6 +20,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -66,13 +67,15 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
                                                Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
             if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof SmeltingFurnaceEntity furnace) {
+                furnace.clearFailedAlloy();
                 furnace.returnInputs(player);
             } else {
                 Component problem = structureProblem(level, pos);
                 if (problem != null) {
                     player.displayClientMessage(problem, true);
                 } else if (level.getBlockEntity(pos) instanceof SmeltingFurnaceEntity furnace) {
-                    player.openMenu(new SimpleMenuProvider((id, inventory, viewer) ->
+                    if (isAlloy(level, pos, state)) furnace.openAlloyMenu(player);
+                    else player.openMenu(new SimpleMenuProvider((id, inventory, viewer) ->
                             new SmeltingScreenMenu(id, inventory, furnace), getName()));
                 }
             }
@@ -88,12 +91,12 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (stack.isEmpty() || isAlloy(level, pos, state) && !(stack.getItem() instanceof BlockItem)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         // Keep the grille usable as a placement surface while assembling the furnace.
         if (stack.getItem() instanceof BlockItem && structureProblem(level, pos) != null) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!SmeltingFurnaceEntity.isSmeltingInput(stack)) {
+        if (isAlloy(level, pos, state) || !SmeltingFurnaceEntity.isSmeltingInput(stack)) {
             return player.isShiftKeyDown() ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -132,7 +135,51 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
         if (state.is(SmeltingBlocks.BRICK_FURNACE.get())) {
             return regularProblem(level, pos, state.getValue(FACING));
         }
+        if (isAlloy(level, pos, state)) return alloyProblem(level, pos, state.getValue(FACING));
         return netherProblem(level, pos, state.getValue(FACING));
+    }
+
+    static boolean isAlloy(LevelReader level, BlockPos pos, BlockState state) {
+        if (state.is(SmeltingBlocks.BRICK_FURNACE.get())) return false;
+        BlockPos inner = pos.relative(state.getValue(FACING).getOpposite());
+        return level.hasChunkAt(inner) && level.getBlockState(inner).is(CokeOvenBlocks.ALLOY_CRUCIBLE.get());
+    }
+
+    static Component alloyProblem(LevelReader level, BlockPos controller, Direction front) {
+        boolean carbon = level.getBlockState(controller).is(SmeltingBlocks.CARBON_BRICK_FURNACE.get());
+        Direction back = front.getOpposite();
+        BlockPos center = controller.relative(back, 2);
+        if (!level.hasChunksAt(center.offset(-2,-1,-2), center.offset(2,3,2)))
+            return Component.translatable("alloy.blacksmith.structure_unloaded");
+        Block firebox = carbon ? SmeltingBlocks.CARBON_REFRACTORY_FIREBOX.get() : SmeltingBlocks.NETHER_REFRACTORY_FIREBOX.get();
+        BlockState base = level.getBlockState(controller.below());
+        if (!base.is(firebox) || base.getValue(FACING) != front) return missing(firebox, controller.below());
+        BlockPos origin = center.offset(-1,0,-1);
+        if (!OvenCrucibleBlock.isCompleteAlloyCrucible(level, origin))
+            return missing(CokeOvenBlocks.ALLOY_CRUCIBLE.get(), origin);
+        Block chimney = carbon ? CokeOvenBlocks.CARBON_REFRACTORY_CHIMNEY.get() : CokeOvenBlocks.NETHER_REFRACTORY_CHIMNEY.get();
+        for (int y = 2; y <= 3; y++) {
+            if (!level.getBlockState(center.above(y)).is(chimney)) return missing(chimney, center.above(y));
+        }
+        WallPorts ports = new WallPorts(carbon ? SmeltingBlocks.CARBON_BELLOWS_INLET.get() : SmeltingBlocks.NETHER_BELLOWS_INLET.get(), carbon ? SmeltingBlocks.CARBON_BRICK_SPOUT.get() : SmeltingBlocks.NETHER_BRICK_SPOUT.get());
+        Block brick = carbon ? CokeOvenBlocks.CARBON_REFRACTORY_BRICKS.get() : CokeOvenBlocks.NETHER_REFRACTORY_BRICKS.get();
+        for (BlockPos part : BlockPos.betweenClosed(center.offset(-2,-1,-2), center.offset(2,2,2))) {
+            if (!alloyWall(center, controller, part)) continue;
+            BlockState block = level.getBlockState(part);
+            if (!block.is(brick) && !ports.accept(block)) return missing(brick, part);
+        }
+        return ports.problem();
+    }
+
+    private static boolean alloyWall(BlockPos center, BlockPos controller, BlockPos part) {
+        int radius = Math.max(Math.abs(part.getX()-center.getX()), Math.abs(part.getZ()-center.getZ()));
+        return switch (part.getY()-center.getY()) {
+            case -1 -> radius <= 2 && !part.equals(controller.below());
+            case 0 -> radius == 2 && !part.equals(controller);
+            case 1 -> radius == 2;
+            case 2 -> radius == 1;
+            default -> false;
+        };
     }
 
     // Coordinates relative to the grille, looking at it from outside.
@@ -141,18 +188,17 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
     }
 
     private static Component netherProblem(Level level, BlockPos controller, Direction front) {
+        boolean carbon = level.getBlockState(controller).is(SmeltingBlocks.CARBON_BRICK_FURNACE.get());
         Direction right = front.getCounterClockWise();
         Direction back = front.getOpposite();
         BlockState firebox = level.getBlockState(controller.below());
-        if (!firebox.is(SmeltingBlocks.NETHER_REFRACTORY_FIREBOX.get()) || firebox.getValue(FACING) != front)
-            return missing(SmeltingBlocks.NETHER_REFRACTORY_FIREBOX.get(), controller.below());
+        if (!firebox.is(carbon ? SmeltingBlocks.CARBON_REFRACTORY_FIREBOX.get() : SmeltingBlocks.NETHER_REFRACTORY_FIREBOX.get()) || firebox.getValue(FACING) != front)
+            return missing(carbon ? SmeltingBlocks.CARBON_REFRACTORY_FIREBOX.get() : SmeltingBlocks.NETHER_REFRACTORY_FIREBOX.get(), controller.below());
 
-        Block brick = CokeOvenBlocks.NETHER_REFRACTORY_BRICKS.get();
-        Block chimney = CokeOvenBlocks.NETHER_REFRACTORY_CHIMNEY.get();
+        Block brick = carbon ? CokeOvenBlocks.CARBON_REFRACTORY_BRICKS.get() : CokeOvenBlocks.NETHER_REFRACTORY_BRICKS.get();
+        Block chimney = carbon ? CokeOvenBlocks.CARBON_REFRACTORY_CHIMNEY.get() : CokeOvenBlocks.NETHER_REFRACTORY_CHIMNEY.get();
         Block crucible = CokeOvenBlocks.NETHER_CRUCIBLE.get();
-        Block inlet = SmeltingBlocks.NETHER_BELLOWS_INLET.get();
-        Block outlet = SmeltingBlocks.NETHER_BRICK_SPOUT.get();
-        boolean hasInlet = false, hasOutlet = false;
+        WallPorts ports = new WallPorts(carbon ? SmeltingBlocks.CARBON_BELLOWS_INLET.get() : SmeltingBlocks.NETHER_BELLOWS_INLET.get(), carbon ? SmeltingBlocks.CARBON_BRICK_SPOUT.get() : SmeltingBlocks.NETHER_BRICK_SPOUT.get());
         BlockPos stack = null;
         BlockPos first = controller.relative(back);
         BlockPos opposite = first.relative(back).relative(right);
@@ -171,18 +217,36 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
                     } else if (y == 1 && block.is(chimney)) {
                         if (stack != null) return Component.translatable("smelting.blacksmith.one_chimney");
                         stack = part;
-                    } else if (block.is(inlet)) hasInlet = true;
-                    else if (block.is(outlet)) hasOutlet = true;
-                    else if (!block.is(brick)) return missing(brick, part);
+                    } else if (!block.is(brick) && !ports.accept(block)) return missing(brick, part);
                 }
             }
         }
         if (!OvenCrucibleBlock.isCompleteNetherCrucible(level, origin)) return missing(crucible, origin);
         if (stack == null) return Component.translatable("smelting.blacksmith.one_chimney");
         if (!level.getBlockState(stack.above()).is(chimney)) return missing(chimney, stack.above());
-        if (!hasInlet || !hasOutlet) return Component.translatable("smelting.blacksmith.wall_port",
-                (hasInlet ? outlet : inlet).getName());
-        return null;
+        return ports.problem();
+    }
+
+    private static final class WallPorts {
+        private final Block inlet, outlet;
+        private boolean hasInlet, hasOutlet;
+
+        WallPorts(Block inlet, Block outlet) {
+            this.inlet = inlet;
+            this.outlet = outlet;
+        }
+
+        boolean accept(BlockState state) {
+            if (state.is(inlet)) hasInlet = true;
+            else if (state.is(outlet)) hasOutlet = true;
+            else return false;
+            return true;
+        }
+
+        Component problem() {
+            if (hasInlet && hasOutlet) return null;
+            return Component.translatable("smelting.blacksmith.wall_port", (hasInlet ? outlet : inlet).getName());
+        }
     }
 
     private static Component missing(Block block, BlockPos pos) {
@@ -203,19 +267,15 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
                 return missing(CokeOvenBlocks.refractoryChimney(), chimney);
         }
 
-        boolean inlet = false, outlet = false;
+        WallPorts ports = new WallPorts(SmeltingBlocks.BELLOWS_INLET.get(), SmeltingBlocks.BRICK_SPOUT.get());
         for (BlockPos part : BlockPos.betweenClosed(center.offset(-1,-1,-1), center.offset(1,0,1))) {
             if (part.equals(controller) || part.equals(controller.below()) || part.equals(center)) continue;
             if (!level.hasChunkAt(part)) return missing(CokeOvenBlocks.refractoryBricks(), part);
             BlockState block = level.getBlockState(part);
-            if (block.is(CokeOvenBlocks.refractoryBricks())) continue;
-            if (block.getBlock() instanceof BellowsInletBlock) inlet = true;
-            else if (block.getBlock() instanceof BrickSpoutBlock) outlet = true;
-            else return missing(CokeOvenBlocks.refractoryBricks(), part);
+            if (!block.is(CokeOvenBlocks.refractoryBricks()) && !ports.accept(block))
+                return missing(CokeOvenBlocks.refractoryBricks(), part);
         }
-        if (!inlet || !outlet) return Component.translatable("smelting.blacksmith.wall_port",
-                (inlet ? SmeltingBlocks.BRICK_SPOUT : SmeltingBlocks.BELLOWS_INLET).get().getName());
-        return null;
+        return ports.problem();
     }
 
     private static boolean containsPort(BlockPos pos, BlockState state, BlockPos port) {
@@ -225,7 +285,7 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
         int x = dx * right.getStepX() + dz * right.getStepZ();
         int z = -dx * front.getStepX() - dz * front.getStepZ();
         int y = port.getY() - pos.getY();
-        if (state.is(SmeltingBlocks.NETHER_BRICK_FURNACE.get())) {
+        if (!state.is(SmeltingBlocks.BRICK_FURNACE.get())) {
             if (y == 1) return inCore(x, z);
             return x >= -1 && x <= 2 && z >= 0 && z <= 3 && (y == -1 || !inCore(x,z));
         }
@@ -234,11 +294,14 @@ public final class SmeltingFurnaceBlock extends HorizontalDirectionalBlock imple
 
     private static SmeltingFurnaceEntity portOwner(Level level, BlockPos port) {
         SmeltingFurnaceEntity found = null;
-        for (BlockPos pos : BlockPos.betweenClosed(port.offset(-3,-1,-3), port.offset(3,1,3))) {
+        for (BlockPos pos : BlockPos.betweenClosed(port.offset(-4,-2,-4), port.offset(4,1,4))) {
             if (!level.hasChunkAt(pos)) continue;
             BlockState state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof SmeltingFurnaceBlock) || !containsPort(pos, state, port)
-                    || structureProblem(level, pos) != null) continue;
+            if (!(state.getBlock() instanceof SmeltingFurnaceBlock)) continue;
+            if (isAlloy(level, pos, state)) {
+                if (!alloyWall(pos.relative(state.getValue(FACING).getOpposite(), 2), pos, port)) continue;
+            } else if (port.getY() - pos.getY() > 1 || !containsPort(pos, state, port)) continue;
+            if (structureProblem(level, pos) != null) continue;
             if (level.getBlockEntity(pos) instanceof SmeltingFurnaceEntity furnace) {
                 if (found != null) return null;
                 found = furnace;

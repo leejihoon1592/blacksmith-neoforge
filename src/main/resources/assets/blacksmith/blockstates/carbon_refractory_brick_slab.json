@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "blacksmith:block/carbon_refractory_brick_slab"
+    },
+    "type=double": {
+      "model": "blacksmith:block/carbon_refractory_bricks"
+    },
+    "type=top": {
+      "model": "blacksmith:block/carbon_refractory_brick_slab_top"
+    }
+  }
+}

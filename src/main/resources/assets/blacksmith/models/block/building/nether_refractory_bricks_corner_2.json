@@ -1,0 +1,8 @@
+{
+  "parent": "blacksmith:block/building/material_corner_2",
+  "textures": {
+    "bottom": "blacksmith:block/nether_refractory_bricks",
+    "side": "blacksmith:block/nether_refractory_bricks",
+    "top": "blacksmith:block/nether_refractory_bricks"
+  }
+}

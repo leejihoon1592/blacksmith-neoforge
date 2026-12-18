@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "QQ",
-    "Q "
+    "BBB",
+    "BB ",
+    "B  "
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:jungle_quarter_planks"
+    "B": {
+      "item": "minecraft:jungle_planks"
     }
   },
   "result": {
     "id": "blacksmith:jungle_vertical_stairs",
-    "count": 1
+    "count": 4
   }
 }

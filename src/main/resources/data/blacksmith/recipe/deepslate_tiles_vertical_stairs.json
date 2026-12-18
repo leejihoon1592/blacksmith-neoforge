@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "QQ",
-    "Q "
+    "BBB",
+    "BB ",
+    "B  "
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:deepslate_tiles_quarter"
+    "B": {
+      "item": "minecraft:deepslate_tiles"
     }
   },
   "result": {
     "id": "blacksmith:deepslate_tiles_vertical_stairs",
-    "count": 1
+    "count": 4
   }
 }

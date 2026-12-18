@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B",
+    "B",
+    "B"
+  ],
+  "key": {
+    "B": {
+      "item": "blacksmith:carbon_refractory_bricks"
+    }
+  },
+  "result": {
+    "id": "blacksmith:carbon_refractory_bricks_vertical_slab",
+    "count": 6
+  }
+}

@@ -116,7 +116,9 @@ configurations {
 }
 
 dependencies {
-    compileOnly fileTree(dir: 'run/mods', include: 'epic-fight-*-mc1.21.1-neoforge.jar')
+    // Keep the optional integration compilable when Epic Fight is disabled in run/mods.
+    def epicFightMods = fileTree(dir: 'run/mods', include: 'epic-fight-*-mc1.21.1-neoforge.jar')
+    compileOnly(epicFightMods.isEmpty() ? files('libs/compile-only/epic-fight-21.17.3.1-mc1.21.1-neoforge.jar') : epicFightMods)
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

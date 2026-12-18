@@ -58,7 +58,7 @@ final class ForgeHearthMenu extends AbstractContainerMenu {
 
     @Override public boolean stillValid(Player player) {
         return hearth == null || (!hearth.isRemoved()
-                && player.level().getBlockState(hearth.getBlockPos()).is(SmeltingBlocks.FORGE_HEARTH.get())
+                && player.level().getBlockState(hearth.getBlockPos()).is(hearth.getBlockState().getBlock())
                 && player.level().getBlockEntity(hearth.getBlockPos()) == hearth
                 && player.canInteractWithBlock(hearth.getBlockPos(), 0.0));
     }

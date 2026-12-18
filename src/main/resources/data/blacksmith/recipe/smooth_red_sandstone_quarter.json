@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:smooth_red_sandstone"
+      "item": "blacksmith:smooth_red_sandstone_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:smooth_red_sandstone_quarter",
-    "count": 4
+    "count": 2
   }
 }

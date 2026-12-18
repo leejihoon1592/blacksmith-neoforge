@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:bamboo_planks"
+      "item": "blacksmith:bamboo_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:bamboo_quarter_planks",
-    "count": 4
+    "count": 2
   }
 }

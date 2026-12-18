@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:tuff"
+      "item": "blacksmith:tuff_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:tuff_quarter",
-    "count": 4
+    "count": 2
   }
 }

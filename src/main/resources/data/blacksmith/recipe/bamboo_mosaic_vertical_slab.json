@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:bamboo_mosaic_quarter"
+    "B": {
+      "item": "minecraft:bamboo_mosaic"
     }
   },
   "result": {
-    "id": "blacksmith:bamboo_mosaic_vertical_slab"
+    "id": "blacksmith:bamboo_mosaic_vertical_slab",
+    "count": 6
   }
 }

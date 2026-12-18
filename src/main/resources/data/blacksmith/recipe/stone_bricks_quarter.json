@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:stone_bricks"
+      "item": "blacksmith:stone_bricks_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:stone_bricks_quarter",
-    "count": 4
+    "count": 2
   }
 }

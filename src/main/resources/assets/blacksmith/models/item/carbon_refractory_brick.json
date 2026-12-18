@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "blacksmith:item/carbon_refractory_brick"
+  }
+}

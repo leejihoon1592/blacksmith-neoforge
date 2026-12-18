@@ -24,15 +24,46 @@ final class CokeOvenStructure {
             return null;
         }
 
-        boolean nether = lower.is(CokeOvenBlocks.NETHER_REFRACTORY_DOOR.get());
-        Block bricks = nether ? CokeOvenBlocks.NETHER_REFRACTORY_BRICKS.get() : CokeOvenBlocks.REFRACTORY_BRICKS.get();
-        Block chimney = nether ? CokeOvenBlocks.NETHER_REFRACTORY_CHIMNEY.get() : CokeOvenBlocks.COKE_OVEN_CHIMNEY.get();
+        boolean carbon = lower.getBlock() == CokeOvenBlocks.CARBON_REFRACTORY_DOOR.asOptional().orElse(null);
+        boolean nether = carbon || lower.is(CokeOvenBlocks.NETHER_REFRACTORY_DOOR.get());
+        Block bricks = carbon ? CokeOvenBlocks.CARBON_REFRACTORY_BRICKS.get() : nether ? CokeOvenBlocks.NETHER_REFRACTORY_BRICKS.get() : CokeOvenBlocks.REFRACTORY_BRICKS.get();
+        Block chimney = carbon ? CokeOvenBlocks.CARBON_REFRACTORY_CHIMNEY.get() : nether ? CokeOvenBlocks.NETHER_REFRACTORY_CHIMNEY.get() : CokeOvenBlocks.COKE_OVEN_CHIMNEY.get();
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos floor = door.relative(direction, 2).below();
-            int height = heightFromFloor(level, floor, door, bricks, chimney);
-            if (height != 0) return new Oven(floor, door.immutable(), height, nether);
+            BlockPos front = door.relative(direction);
+            if (!interiorBlock(level.getBlockState(front))) continue;
+            int max = nether ? 5 : 3;
+            Direction right = direction.getClockWise();
+            int left = extent(level, front, right.getOpposite(), max);
+            int width = 1 + left + extent(level, front, right, max);
+            int depth = 1 + extent(level, front, direction, max);
+            if (width < 3 || width > max || depth < 3 || depth > max) continue;
+            BlockPos first = front.relative(right, -left).below();
+            BlockPos last = first.relative(right, width - 1).relative(direction, depth - 1);
+            BlockPos floor = new BlockPos(Math.min(first.getX(), last.getX()), first.getY(), Math.min(first.getZ(), last.getZ()));
+            int sizeX = Math.abs(first.getX() - last.getX()) + 1;
+            int sizeZ = Math.abs(first.getZ() - last.getZ()) + 1;
+            for (int y = 0; y < MAX_HEIGHT; y++) {
+                BlockPos base = floor.above(y);
+                if (y >= MIN_HEIGHT - 1) {
+                    BlockPos vent = roof(level, base, sizeX, sizeZ, bricks, chimney);
+                    if (vent != null) return new Oven(floor, door.immutable(), y + 1, nether, sizeX, sizeZ, vent);
+                }
+                if (!layer(level, base, sizeX, sizeZ, door, y > 0, bricks)) break;
+            }
         }
         return null;
+    }
+
+    private static int extent(LevelReader level, BlockPos front, Direction direction, int max) {
+        int n = 0;
+        while (n < max && interiorBlock(level.getBlockState(front.relative(direction, n + 1)))) n++;
+        return n;
+    }
+
+    private static boolean interiorBlock(BlockState state) {
+        return state.isAir() || state.getBlock() instanceof CokeOvenPileBlock
+                || state.getBlock() instanceof OvenCrucibleBlock
+                || state.is(io.github.leejihoon1592.blacksmith.smelting.SmeltingBlocks.SMELTING_CRUCIBLE.get());
     }
 
     static Oven findOven(LevelReader level, BlockPos player, BlockPos target, BlockPos clicked) {
@@ -44,7 +75,7 @@ final class CokeOvenStructure {
     }
 
     private static Oven findOven(LevelReader level, BlockPos player, BlockPos target, BlockPos clicked, int radius) {
-        int doorSearchRadius = radius + 2;
+        int doorSearchRadius = 5 + radius - 1;
         for (BlockPos pos : BlockPos.betweenClosed(player.offset(-doorSearchRadius, 3 - MAX_HEIGHT, -doorSearchRadius),
                 player.offset(doorSearchRadius, 0, doorSearchRadius))) {
             BlockState state = level.getBlockState(pos);
@@ -52,7 +83,7 @@ final class CokeOvenStructure {
                 continue;
             }
             Oven oven = atDoor(level, pos, state);
-            if (oven != null && oven.contains(player, radius)
+            if (oven != null && (oven.contains(player, radius) || (radius == 2 && player.distManhattan(oven.door()) == 1))
                     && (oven.contains(target) || (oven.contains(clicked) && target.getY() == oven.floor().getY() + oven.height() - 1))) {
                 return oven;
             }
@@ -60,17 +91,15 @@ final class CokeOvenStructure {
         return null;
     }
 
-    record Oven(BlockPos floor, BlockPos door, int height, boolean nether) {
+    record Oven(BlockPos floor, BlockPos door, int height, boolean nether, int sizeX, int sizeZ, BlockPos chimney) {
         int firingTicks() {
             return (nether ? 8 : 10) * 60 * 20;
         }
 
-        BlockPos chimney() {
-            return floor.above(height - 1);
-        }
+        int volume() { return sizeX * sizeZ * (height - 2); }
 
         Iterable<BlockPos> interior() {
-            return BlockPos.betweenClosed(floor.offset(-1, 1, -1), floor.offset(1, height - 2, 1));
+            return BlockPos.betweenClosed(floor.above(), floor.offset(sizeX - 1, height - 2, sizeZ - 1));
         }
 
         boolean isActive(LevelReader level) {
@@ -83,46 +112,34 @@ final class CokeOvenStructure {
         }
 
         private boolean contains(BlockPos pos, int radius) {
-            return Math.abs(pos.getX() - floor.getX()) <= radius
-                    && Math.abs(pos.getZ() - floor.getZ()) <= radius
+            int margin = radius - 1;
+            int x = pos.getX() - floor.getX(), z = pos.getZ() - floor.getZ();
+            return x >= -margin && x < sizeX + margin && z >= -margin && z < sizeZ + margin
                     && pos.getY() > floor.getY() && pos.getY() < floor.getY() + height - 1;
         }
     }
 
-    private static int heightFromFloor(LevelReader level, BlockPos floor, BlockPos door, Block bricks, Block chimney) {
-        if (!matchesLayer(level, floor, door, false, bricks)) return 0;
-
-        for (int height = 2; height <= MAX_HEIGHT; height++) {
-            BlockPos center = floor.above(height - 1);
-            if (height >= MIN_HEIGHT && matchesRoof(level, center, bricks, chimney)) return height;
-            if (!matchesLayer(level, center, door, true, bricks)) return 0;
+    private static BlockPos roof(LevelReader level, BlockPos base, int width, int depth, Block bricks, Block chimney) {
+        BlockPos vent = null;
+        for (BlockPos p : BlockPos.betweenClosed(base, base.offset(width - 1, 0, depth - 1))) {
+            BlockState state = level.getBlockState(p);
+            if (state.is(chimney) && vent == null) vent = p.immutable();
+            else if (!state.is(bricks)) return null;
         }
-        return 0;
+        return vent;
     }
 
-    private static boolean matchesRoof(LevelReader level, BlockPos center, Block bricks, Block chimney) {
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, 0, -1), center.offset(1, 0, 1))) {
-            Block expected = pos.equals(center)
-                    ? chimney : bricks;
-            if (!level.getBlockState(pos).is(expected)) return false;
-        }
-        return true;
-    }
-
-    private static boolean matchesLayer(LevelReader level, BlockPos center, BlockPos door, boolean hollow, Block bricks) {
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                if (Math.abs(x) == 2 && Math.abs(z) == 2) continue;
-                BlockPos pos = center.offset(x, 0, z);
+    private static boolean layer(LevelReader level, BlockPos base, int width, int depth, BlockPos door,
+                                 boolean hollow, Block bricks) {
+        for (int x = -1; x <= width; x++) {
+            for (int z = -1; z <= depth; z++) {
+                boolean side = x == -1 || x == width;
+                boolean end = z == -1 || z == depth;
+                if (side && end) continue;
+                BlockPos pos = base.offset(x, 0, z);
                 if (hollow && (pos.equals(door) || pos.equals(door.above()))) continue;
-
                 BlockState state = level.getBlockState(pos);
-                boolean inside = Math.abs(x) < 2 && Math.abs(z) < 2;
-                if (hollow && inside ? !(state.isAir() || state.getBlock() instanceof CokeOvenPileBlock
-                        || state.getBlock() instanceof OvenCrucibleBlock || state.is(io.github.leejihoon1592.blacksmith.smelting.SmeltingBlocks.SMELTING_CRUCIBLE.get()))
-                        : !state.is(bricks)) {
-                    return false;
-                }
+                if (hollow && !side && !end ? !interiorBlock(state) : !state.is(bricks)) return false;
             }
         }
         return true;

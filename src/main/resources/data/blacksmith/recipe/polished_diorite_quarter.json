@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:polished_diorite"
+      "item": "blacksmith:polished_diorite_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:polished_diorite_quarter",
-    "count": 4
+    "count": 2
   }
 }

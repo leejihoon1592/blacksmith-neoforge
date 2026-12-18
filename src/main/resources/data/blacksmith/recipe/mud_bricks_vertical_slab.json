@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:mud_bricks_quarter"
+    "B": {
+      "item": "minecraft:mud_bricks"
     }
   },
   "result": {
-    "id": "blacksmith:mud_bricks_vertical_slab"
+    "id": "blacksmith:mud_bricks_vertical_slab",
+    "count": 6
   }
 }

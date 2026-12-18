@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:dark_prismarine"
+      "item": "blacksmith:dark_prismarine_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:dark_prismarine_quarter",
-    "count": 4
+    "count": 2
   }
 }

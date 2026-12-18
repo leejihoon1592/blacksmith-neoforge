@@ -13,20 +13,16 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
+import io.github.leejihoon1592.blacksmith.research.MaterialTestMenu;
+import io.github.leejihoon1592.blacksmith.research.ResearchBlockEntity;
 import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public final class ElasticityResearchMenu extends AbstractContainerMenu {
+public final class ElasticityResearchMenu extends MaterialTestMenu {
     static final int START = 0;
     static final int DROP = 1;
     static final int MAX_ATTEMPTS = 3;
-    private static final int SAMPLE = 7;
-    private static final int PAPER = 8;
-    private static final int PEN = 9;
     private static final int FIRST_OUTPUT = 1;
-    private static final int STATION_SLOTS = 3 + MAX_ATTEMPTS;
     private static final String ATTEMPTS_KEY = "ElasticityAttempts";
     private final Container contents;
     private final Player viewer;
@@ -36,7 +32,7 @@ public final class ElasticityResearchMenu extends AbstractContainerMenu {
     private long startedAt;
 
     public ElasticityResearchMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(13));
+        this(id, inventory, new SimpleContainer(ResearchBlockEntity.SIZE));
     }
 
     public ElasticityResearchMenu(int id, Inventory inventory, Container contents) {
@@ -44,44 +40,20 @@ public final class ElasticityResearchMenu extends AbstractContainerMenu {
         this.contents = contents;
         this.viewer = inventory.player;
         elapsed.set(-1);
-        addSlot(new Slot(contents, SAMPLE, 32, 49) {
-            @Override public boolean mayPlace(ItemStack stack) {
-                return stack.getItem() instanceof MetalIngotItem;
-            }
-
-            @Override public int getMaxStackSize() { return 1; }
-        });
-        addSlot(new Slot(contents, PAPER, 54, 49) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(net.minecraft.world.item.Items.PAPER); }
-        });
-        addSlot(new Slot(contents, PEN, 76, 49) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(ResearchRegistry.PEN.get()); }
-            @Override public int getMaxStackSize() { return 1; }
-        });
-        for (int i = 0; i < MAX_ATTEMPTS; i++) {
-            addSlot(new Slot(contents, FIRST_OUTPUT + i, 32 + 22 * i, 81) {
-                @Override public boolean mayPlace(ItemStack stack) { return false; }
-            });
-        }
-        for (int row = 0; row < 3; row++) {
-            for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, 79 + column * 18, 154 + row * 18));
-            }
-        }
-        for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 79 + column * 18, 212));
-        }
+        addInputs(contents, 32, 54, 76, 49, true);
+        addOutputs(contents, MAX_ATTEMPTS, 32, 81, 22);
+        addPlayerSlots(inventory);
     }
 
-    boolean hasSample() { return contents.getItem(SAMPLE).getItem() instanceof MetalIngotItem; }
+    boolean hasSample() { return contents.getItem(SAMPLE_SLOT).getItem() instanceof MetalIngotItem; }
     int attempts() {
-        return contents.getItem(SAMPLE).getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+        return contents.getItem(SAMPLE_SLOT).getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
                 .copyTag().getInt(ATTEMPTS_KEY);
     }
 
     boolean canMeasure() {
         return hasSample() && attempts() < MAX_ATTEMPTS && firstFreeOutput() >= 0
-                && ResearchSupplies.available(contents, PAPER, PEN);
+                && ResearchSupplies.available(contents, PAPER_SLOT, PEN_SLOT);
     }
 
     private int firstFreeOutput() {
@@ -103,7 +75,7 @@ public final class ElasticityResearchMenu extends AbstractContainerMenu {
 
     @Override public boolean clickMenuButton(Player player, int button) {
         if (player.level().isClientSide || !stillValid(player)) return false;
-        ItemStack current = contents.getItem(SAMPLE);
+        ItemStack current = contents.getItem(SAMPLE_SLOT);
         if (!(current.getItem() instanceof MetalIngotItem ingot)) return false;
         long now = player.level().getGameTime();
         if (button == START && elapsed() < 0 && canMeasure()) {
@@ -123,7 +95,7 @@ public final class ElasticityResearchMenu extends AbstractContainerMenu {
 
     @Override public void broadcastChanges() {
         if (!viewer.level().isClientSide && stillValid(viewer)) {
-            ItemStack current = contents.getItem(SAMPLE);
+            ItemStack current = contents.getItem(SAMPLE_SLOT);
             if (current != sample) {
                 elapsed.set(-1);
                 result.set(0);
@@ -140,7 +112,7 @@ public final class ElasticityResearchMenu extends AbstractContainerMenu {
         elapsed.set(-1);
         if (!canMeasure()) return false;
         int output = firstFreeOutput();
-        if (!ResearchSupplies.consumePaper(contents, PAPER, PEN)) return false;
+        if (!ResearchSupplies.consumePaper(contents, PAPER_SLOT, PEN_SLOT)) return false;
         var timing = ElasticityTiming.judge(ticks);
         var random = player.getRandom();
         var measured = ElasticityMeasurement.measure((int) Math.round(ingot.baseStats().elasticity() * 2),
@@ -154,17 +126,4 @@ public final class ElasticityResearchMenu extends AbstractContainerMenu {
         return true;
     }
 
-    @Override public ItemStack quickMoveStack(Player player, int index) {
-        if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-        Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getItem();
-        ItemStack original = stack.copy();
-        if (!(index < STATION_SLOTS ? moveItemStackTo(stack, STATION_SLOTS, slots.size(), true)
-                : moveItemStackTo(stack, 0, STATION_SLOTS, false))) return ItemStack.EMPTY;
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
-        slot.onTake(player, stack);
-        return original;
-    }
 }

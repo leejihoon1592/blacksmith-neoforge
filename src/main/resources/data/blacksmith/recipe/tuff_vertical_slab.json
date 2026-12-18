@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:tuff_quarter"
+    "B": {
+      "item": "minecraft:tuff"
     }
   },
   "result": {
-    "id": "blacksmith:tuff_vertical_slab"
+    "id": "blacksmith:tuff_vertical_slab",
+    "count": 6
   }
 }

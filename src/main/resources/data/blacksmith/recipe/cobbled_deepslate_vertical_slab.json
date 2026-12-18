@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:cobbled_deepslate_quarter"
+    "B": {
+      "item": "minecraft:cobbled_deepslate"
     }
   },
   "result": {
-    "id": "blacksmith:cobbled_deepslate_vertical_slab"
+    "id": "blacksmith:cobbled_deepslate_vertical_slab",
+    "count": 6
   }
 }

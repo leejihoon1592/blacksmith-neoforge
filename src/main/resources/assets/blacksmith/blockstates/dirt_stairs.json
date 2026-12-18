@@ -1,0 +1,754 @@
+{
+  "variants": {
+    "facing=east,half=bottom,shape=straight,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_straight"
+    },
+    "facing=south,half=bottom,shape=straight,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_straight",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=straight,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_straight",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=straight,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_straight",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_inner"
+    },
+    "facing=south,half=bottom,shape=inner_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_inner",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=inner_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_inner",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=inner_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_inner",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_inner",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=inner_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_inner"
+    },
+    "facing=west,half=bottom,shape=inner_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_inner",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=inner_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_inner",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=outer_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_outer"
+    },
+    "facing=south,half=bottom,shape=outer_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_outer",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=outer_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_outer",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=outer_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_outer",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=outer_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_outer",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=outer_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_outer"
+    },
+    "facing=west,half=bottom,shape=outer_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_outer",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=outer_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_bottom_outer",
+      "y": 180
+    },
+    "facing=east,half=top,shape=straight,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_straight"
+    },
+    "facing=south,half=top,shape=straight,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_straight",
+      "y": 90
+    },
+    "facing=west,half=top,shape=straight,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_straight",
+      "y": 180
+    },
+    "facing=north,half=top,shape=straight,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_straight",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_inner"
+    },
+    "facing=south,half=top,shape=inner_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_inner",
+      "y": 90
+    },
+    "facing=west,half=top,shape=inner_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_inner",
+      "y": 180
+    },
+    "facing=north,half=top,shape=inner_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_inner",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_inner",
+      "y": 270
+    },
+    "facing=south,half=top,shape=inner_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_inner"
+    },
+    "facing=west,half=top,shape=inner_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_inner",
+      "y": 90
+    },
+    "facing=north,half=top,shape=inner_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_inner",
+      "y": 180
+    },
+    "facing=east,half=top,shape=outer_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_outer"
+    },
+    "facing=south,half=top,shape=outer_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_outer",
+      "y": 90
+    },
+    "facing=west,half=top,shape=outer_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_outer",
+      "y": 180
+    },
+    "facing=north,half=top,shape=outer_right,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_outer",
+      "y": 270
+    },
+    "facing=east,half=top,shape=outer_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_outer",
+      "y": 270
+    },
+    "facing=south,half=top,shape=outer_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_outer"
+    },
+    "facing=west,half=top,shape=outer_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_outer",
+      "y": 90
+    },
+    "facing=north,half=top,shape=outer_left,surface=dirt": {
+      "model": "blacksmith:block/dirt_stairs_dirt_top_outer",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=straight,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_straight"
+    },
+    "facing=south,half=bottom,shape=straight,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_straight",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=straight,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_straight",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=straight,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_straight",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_inner"
+    },
+    "facing=south,half=bottom,shape=inner_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_inner",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=inner_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_inner",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=inner_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_inner",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_inner",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=inner_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_inner"
+    },
+    "facing=west,half=bottom,shape=inner_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_inner",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=inner_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_inner",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=outer_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_outer"
+    },
+    "facing=south,half=bottom,shape=outer_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_outer",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=outer_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_outer",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=outer_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_outer",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=outer_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_outer",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=outer_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_outer"
+    },
+    "facing=west,half=bottom,shape=outer_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_outer",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=outer_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_bottom_outer",
+      "y": 180
+    },
+    "facing=east,half=top,shape=straight,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_straight"
+    },
+    "facing=south,half=top,shape=straight,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_straight",
+      "y": 90
+    },
+    "facing=west,half=top,shape=straight,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_straight",
+      "y": 180
+    },
+    "facing=north,half=top,shape=straight,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_straight",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_inner"
+    },
+    "facing=south,half=top,shape=inner_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_inner",
+      "y": 90
+    },
+    "facing=west,half=top,shape=inner_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_inner",
+      "y": 180
+    },
+    "facing=north,half=top,shape=inner_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_inner",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_inner",
+      "y": 270
+    },
+    "facing=south,half=top,shape=inner_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_inner"
+    },
+    "facing=west,half=top,shape=inner_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_inner",
+      "y": 90
+    },
+    "facing=north,half=top,shape=inner_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_inner",
+      "y": 180
+    },
+    "facing=east,half=top,shape=outer_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_outer"
+    },
+    "facing=south,half=top,shape=outer_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_outer",
+      "y": 90
+    },
+    "facing=west,half=top,shape=outer_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_outer",
+      "y": 180
+    },
+    "facing=north,half=top,shape=outer_right,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_outer",
+      "y": 270
+    },
+    "facing=east,half=top,shape=outer_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_outer",
+      "y": 270
+    },
+    "facing=south,half=top,shape=outer_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_outer"
+    },
+    "facing=west,half=top,shape=outer_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_outer",
+      "y": 90
+    },
+    "facing=north,half=top,shape=outer_left,surface=grass": {
+      "model": "blacksmith:block/dirt_stairs_grass_top_outer",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=straight,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_straight"
+    },
+    "facing=south,half=bottom,shape=straight,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_straight",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=straight,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_straight",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=straight,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_straight",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_inner"
+    },
+    "facing=south,half=bottom,shape=inner_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_inner",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=inner_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_inner",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=inner_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_inner",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_inner",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=inner_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_inner"
+    },
+    "facing=west,half=bottom,shape=inner_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_inner",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=inner_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_inner",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=outer_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_outer"
+    },
+    "facing=south,half=bottom,shape=outer_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_outer",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=outer_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_outer",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=outer_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_outer",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=outer_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_outer",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=outer_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_outer"
+    },
+    "facing=west,half=bottom,shape=outer_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_outer",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=outer_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_bottom_outer",
+      "y": 180
+    },
+    "facing=east,half=top,shape=straight,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_straight"
+    },
+    "facing=south,half=top,shape=straight,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_straight",
+      "y": 90
+    },
+    "facing=west,half=top,shape=straight,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_straight",
+      "y": 180
+    },
+    "facing=north,half=top,shape=straight,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_straight",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_inner"
+    },
+    "facing=south,half=top,shape=inner_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_inner",
+      "y": 90
+    },
+    "facing=west,half=top,shape=inner_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_inner",
+      "y": 180
+    },
+    "facing=north,half=top,shape=inner_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_inner",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_inner",
+      "y": 270
+    },
+    "facing=south,half=top,shape=inner_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_inner"
+    },
+    "facing=west,half=top,shape=inner_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_inner",
+      "y": 90
+    },
+    "facing=north,half=top,shape=inner_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_inner",
+      "y": 180
+    },
+    "facing=east,half=top,shape=outer_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_outer"
+    },
+    "facing=south,half=top,shape=outer_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_outer",
+      "y": 90
+    },
+    "facing=west,half=top,shape=outer_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_outer",
+      "y": 180
+    },
+    "facing=north,half=top,shape=outer_right,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_outer",
+      "y": 270
+    },
+    "facing=east,half=top,shape=outer_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_outer",
+      "y": 270
+    },
+    "facing=south,half=top,shape=outer_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_outer"
+    },
+    "facing=west,half=top,shape=outer_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_outer",
+      "y": 90
+    },
+    "facing=north,half=top,shape=outer_left,surface=podzol": {
+      "model": "blacksmith:block/dirt_stairs_podzol_top_outer",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=straight,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_straight"
+    },
+    "facing=south,half=bottom,shape=straight,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_straight",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=straight,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_straight",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=straight,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_straight",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_inner"
+    },
+    "facing=south,half=bottom,shape=inner_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_inner",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=inner_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_inner",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=inner_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_inner",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_inner",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=inner_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_inner"
+    },
+    "facing=west,half=bottom,shape=inner_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_inner",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=inner_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_inner",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=outer_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_outer"
+    },
+    "facing=south,half=bottom,shape=outer_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_outer",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=outer_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_outer",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=outer_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_outer",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=outer_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_outer",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=outer_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_outer"
+    },
+    "facing=west,half=bottom,shape=outer_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_outer",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=outer_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_bottom_outer",
+      "y": 180
+    },
+    "facing=east,half=top,shape=straight,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_straight"
+    },
+    "facing=south,half=top,shape=straight,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_straight",
+      "y": 90
+    },
+    "facing=west,half=top,shape=straight,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_straight",
+      "y": 180
+    },
+    "facing=north,half=top,shape=straight,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_straight",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_inner"
+    },
+    "facing=south,half=top,shape=inner_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_inner",
+      "y": 90
+    },
+    "facing=west,half=top,shape=inner_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_inner",
+      "y": 180
+    },
+    "facing=north,half=top,shape=inner_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_inner",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_inner",
+      "y": 270
+    },
+    "facing=south,half=top,shape=inner_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_inner"
+    },
+    "facing=west,half=top,shape=inner_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_inner",
+      "y": 90
+    },
+    "facing=north,half=top,shape=inner_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_inner",
+      "y": 180
+    },
+    "facing=east,half=top,shape=outer_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_outer"
+    },
+    "facing=south,half=top,shape=outer_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_outer",
+      "y": 90
+    },
+    "facing=west,half=top,shape=outer_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_outer",
+      "y": 180
+    },
+    "facing=north,half=top,shape=outer_right,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_outer",
+      "y": 270
+    },
+    "facing=east,half=top,shape=outer_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_outer",
+      "y": 270
+    },
+    "facing=south,half=top,shape=outer_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_outer"
+    },
+    "facing=west,half=top,shape=outer_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_outer",
+      "y": 90
+    },
+    "facing=north,half=top,shape=outer_left,surface=mycelium": {
+      "model": "blacksmith:block/dirt_stairs_mycelium_top_outer",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=straight,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_straight"
+    },
+    "facing=south,half=bottom,shape=straight,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_straight",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=straight,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_straight",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=straight,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_straight",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_inner"
+    },
+    "facing=south,half=bottom,shape=inner_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_inner",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=inner_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_inner",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=inner_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_inner",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_inner",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=inner_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_inner"
+    },
+    "facing=west,half=bottom,shape=inner_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_inner",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=inner_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_inner",
+      "y": 180
+    },
+    "facing=east,half=bottom,shape=outer_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_outer"
+    },
+    "facing=south,half=bottom,shape=outer_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_outer",
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=outer_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_outer",
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=outer_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_outer",
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=outer_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_outer",
+      "y": 270
+    },
+    "facing=south,half=bottom,shape=outer_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_outer"
+    },
+    "facing=west,half=bottom,shape=outer_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_outer",
+      "y": 90
+    },
+    "facing=north,half=bottom,shape=outer_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_bottom_outer",
+      "y": 180
+    },
+    "facing=east,half=top,shape=straight,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_straight"
+    },
+    "facing=south,half=top,shape=straight,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_straight",
+      "y": 90
+    },
+    "facing=west,half=top,shape=straight,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_straight",
+      "y": 180
+    },
+    "facing=north,half=top,shape=straight,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_straight",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_inner"
+    },
+    "facing=south,half=top,shape=inner_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_inner",
+      "y": 90
+    },
+    "facing=west,half=top,shape=inner_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_inner",
+      "y": 180
+    },
+    "facing=north,half=top,shape=inner_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_inner",
+      "y": 270
+    },
+    "facing=east,half=top,shape=inner_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_inner",
+      "y": 270
+    },
+    "facing=south,half=top,shape=inner_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_inner"
+    },
+    "facing=west,half=top,shape=inner_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_inner",
+      "y": 90
+    },
+    "facing=north,half=top,shape=inner_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_inner",
+      "y": 180
+    },
+    "facing=east,half=top,shape=outer_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_outer"
+    },
+    "facing=south,half=top,shape=outer_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_outer",
+      "y": 90
+    },
+    "facing=west,half=top,shape=outer_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_outer",
+      "y": 180
+    },
+    "facing=north,half=top,shape=outer_right,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_outer",
+      "y": 270
+    },
+    "facing=east,half=top,shape=outer_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_outer",
+      "y": 270
+    },
+    "facing=south,half=top,shape=outer_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_outer"
+    },
+    "facing=west,half=top,shape=outer_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_outer",
+      "y": 90
+    },
+    "facing=north,half=top,shape=outer_left,surface=path": {
+      "model": "blacksmith:block/dirt_stairs_path_top_outer",
+      "y": 180
+    }
+  }
+}

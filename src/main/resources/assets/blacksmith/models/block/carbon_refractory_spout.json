@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "blacksmith:block/carbon_refractory_bricks",
+    "north": "blacksmith:block/carbon_refractory_spout_front",
+    "south": "blacksmith:block/carbon_refractory_spout_back",
+    "up": "#particle", "down": "#particle", "east": "#particle", "west": "#particle"
+  }
+}

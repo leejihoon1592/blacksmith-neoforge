@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:bamboo_mosaic"
+      "item": "blacksmith:bamboo_mosaic_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:bamboo_mosaic_quarter",
-    "count": 4
+    "count": 2
   }
 }

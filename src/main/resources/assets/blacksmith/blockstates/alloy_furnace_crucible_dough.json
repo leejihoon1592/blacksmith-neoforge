@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_0"
+    },
+    "part=1": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_1"
+    },
+    "part=2": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_2"
+    },
+    "part=3": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_3"
+    },
+    "part=4": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_4"
+    },
+    "part=5": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_5"
+    },
+    "part=6": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_6"
+    },
+    "part=7": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_7"
+    },
+    "part=8": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_8"
+    },
+    "part=9": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_9"
+    },
+    "part=10": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_10"
+    },
+    "part=11": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_11"
+    },
+    "part=12": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_12"
+    },
+    "part=13": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_13"
+    },
+    "part=14": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_14"
+    },
+    "part=15": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_15"
+    },
+    "part=16": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_16"
+    },
+    "part=17": {
+      "model": "blacksmith:block/alloy_furnace_crucible_dough_17"
+    }
+  }
+}

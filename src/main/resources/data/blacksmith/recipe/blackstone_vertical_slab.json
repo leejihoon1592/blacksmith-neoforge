@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:blackstone_quarter"
+    "B": {
+      "item": "minecraft:blackstone"
     }
   },
   "result": {
-    "id": "blacksmith:blackstone_vertical_slab"
+    "id": "blacksmith:blackstone_vertical_slab",
+    "count": 6
   }
 }

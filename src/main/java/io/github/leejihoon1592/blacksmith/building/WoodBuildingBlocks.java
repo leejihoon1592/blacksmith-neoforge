@@ -42,13 +42,9 @@ public final class WoodBuildingBlocks {
         addMaterial(items, "bamboo_mosaic", Blocks.BAMBOO_MOSAIC);
         addMaterial(items, "blackstone", Blocks.BLACKSTONE);
         addMaterial(items, "bricks", Blocks.BRICKS);
-        addMaterial(items, "refractory_bricks", CokeOvenBlocks::refractoryBricks);
-        items.add(registerBuildingBlock("refractory_brick_stairs", () -> {
-            Block base = CokeOvenBlocks.refractoryBricks();
-            return new StairBlock(base.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(base));
-        }));
-        items.add(registerBuildingBlock("refractory_brick_slab",
-                () -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(CokeOvenBlocks.refractoryBricks()))));
+        addRefractory(items, "refractory_brick", CokeOvenBlocks::refractoryBricks);
+        addRefractory(items, "nether_refractory_brick", CokeOvenBlocks.NETHER_REFRACTORY_BRICKS);
+        addRefractory(items, "carbon_refractory_brick", CokeOvenBlocks.CARBON_REFRACTORY_BRICKS);
         items.add(registerBuildingBlock("refractory_brick_fence",
                 () -> new FenceBlock(BlockBehaviour.Properties.ofFullCopy(CokeOvenBlocks.refractoryBricks()))));
         addMaterial(items, "cobbled_deepslate", Blocks.COBBLED_DEEPSLATE);
@@ -92,6 +88,8 @@ public final class WoodBuildingBlocks {
         addMaterial(items, "waxed_oxidized_cut_copper", Blocks.WAXED_OXIDIZED_CUT_COPPER);
         addMaterial(items, "waxed_weathered_cut_copper", Blocks.WAXED_WEATHERED_CUT_COPPER);
         addMaterial(items, "weathered_cut_copper", Blocks.WEATHERED_CUT_COPPER);
+        items.add(registerBuildingBlock("dirt_slab", TerrainSoil.Slab::new));
+        items.add(registerBuildingBlock("dirt_stairs", TerrainSoil.Stairs::new));
         items.add(BuildingChimneyBlock.ITEM);
         BlacksmithMod.CREATIVE_MODE_TABS.register("building", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.blacksmith.building"))
@@ -102,6 +100,16 @@ public final class WoodBuildingBlocks {
 
     public static boolean isInBuildingTab(DeferredHolder<Item, ? extends Item> item) {
         return ITEMS.contains(item);
+    }
+
+    private static void addRefractory(List<DeferredHolder<Item, Item>> items, String id, Supplier<Block> material) {
+        addMaterial(items, id + "s", material);
+        items.add(registerBuildingBlock(id + "_stairs", () -> {
+            Block base = material.get();
+            return new StairBlock(base.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(base));
+        }));
+        items.add(registerBuildingBlock(id + "_slab",
+                () -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(material.get()))));
     }
 
     private static void addWood(List<DeferredHolder<Item, Item>> items, String name, Block planks) {
@@ -136,7 +144,7 @@ public final class WoodBuildingBlocks {
             case VERTICAL_SLAB -> "block.blacksmith.building.material_vertical_slab";
         };
         var block = BlacksmithMod.BLOCKS.register(id,
-                () -> new CornerWoodBlock(BlockBehaviour.Properties.ofFullCopy(base.get()).noOcclusion(), form));
+                () -> new CornerWoodBlock(BlockBehaviour.Properties.ofFullCopy(base.get()), form));
         return BlacksmithMod.ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()) {
             @Override
             public Component getName(ItemStack stack) {
@@ -147,7 +155,7 @@ public final class WoodBuildingBlocks {
 
     private static DeferredHolder<Item, Item> registerBlock(String id, Block planks, Form form) {
         var block = BlacksmithMod.BLOCKS.register(id,
-                () -> new CornerWoodBlock(BlockBehaviour.Properties.ofFullCopy(planks).noOcclusion(), form));
+                () -> new CornerWoodBlock(BlockBehaviour.Properties.ofFullCopy(planks), form));
         return BlacksmithMod.ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()));
     }
 }

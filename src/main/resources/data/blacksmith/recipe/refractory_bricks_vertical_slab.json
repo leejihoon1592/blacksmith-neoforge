@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:refractory_bricks_quarter"
+    "B": {
+      "item": "blacksmith:refractory_bricks"
     }
   },
   "result": {
-    "id": "blacksmith:refractory_bricks_vertical_slab"
+    "id": "blacksmith:refractory_bricks_vertical_slab",
+    "count": 6
   }
 }

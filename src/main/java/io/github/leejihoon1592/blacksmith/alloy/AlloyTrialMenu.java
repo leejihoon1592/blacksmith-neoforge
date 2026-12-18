@@ -38,7 +38,7 @@ final class AlloyTrialMenu extends AbstractContainerMenu {
     private final DataSlot colorLow = addDataSlot(DataSlot.standalone());
     private final DataSlot cast = addDataSlot(DataSlot.standalone());
     private final DataSlot remaining = addDataSlot(DataSlot.standalone());
-    private final AlloyFurnaceEntity furnace;
+    private final AlloyController furnace;
     private final Player player;
     private final Predicate<Player> access;
     private final IntSupplier heat;
@@ -54,11 +54,11 @@ final class AlloyTrialMenu extends AbstractContainerMenu {
         this(id, inventory, batch, null, viewer -> true, () -> TEST_TEMPERATURE);
     }
 
-    AlloyTrialMenu(int id, Inventory inventory, AlloyFurnaceEntity furnace, Predicate<Player> access) {
+    AlloyTrialMenu(int id, Inventory inventory, AlloyController furnace, Predicate<Player> access) {
         this(id, inventory, null, furnace, access, furnace::temperature);
     }
 
-    private AlloyTrialMenu(int id, Inventory inventory, AlloyBatch batch, AlloyFurnaceEntity furnace,
+    private AlloyTrialMenu(int id, Inventory inventory, AlloyBatch batch, AlloyController furnace,
                            Predicate<Player> access, IntSupplier heat) {
         super(AlloyTrial.MENU.get(), id);
         this.access = access;

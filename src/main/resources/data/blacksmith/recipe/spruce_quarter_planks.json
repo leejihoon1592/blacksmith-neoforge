@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:spruce_planks"
+      "item": "blacksmith:spruce_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:spruce_quarter_planks",
-    "count": 4
+    "count": 2
   }
 }

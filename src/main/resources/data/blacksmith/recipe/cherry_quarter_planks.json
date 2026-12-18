@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:cherry_planks"
+      "item": "blacksmith:cherry_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:cherry_quarter_planks",
-    "count": 4
+    "count": 2
   }
 }

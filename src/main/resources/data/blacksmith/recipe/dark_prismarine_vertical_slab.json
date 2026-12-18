@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:dark_prismarine_quarter"
+    "B": {
+      "item": "minecraft:dark_prismarine"
     }
   },
   "result": {
-    "id": "blacksmith:dark_prismarine_vertical_slab"
+    "id": "blacksmith:dark_prismarine_vertical_slab",
+    "count": 6
   }
 }

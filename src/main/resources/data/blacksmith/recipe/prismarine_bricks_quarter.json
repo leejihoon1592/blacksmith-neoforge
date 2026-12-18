@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:prismarine_bricks"
+      "item": "blacksmith:prismarine_bricks_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:prismarine_bricks_quarter",
-    "count": 4
+    "count": 2
   }
 }

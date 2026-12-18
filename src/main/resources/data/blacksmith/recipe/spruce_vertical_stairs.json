@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "QQ",
-    "Q "
+    "BBB",
+    "BB ",
+    "B  "
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:spruce_quarter_planks"
+    "B": {
+      "item": "minecraft:spruce_planks"
     }
   },
   "result": {
     "id": "blacksmith:spruce_vertical_stairs",
-    "count": 1
+    "count": 4
   }
 }

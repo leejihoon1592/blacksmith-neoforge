@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "QQ",
-    "Q "
+    "BBB",
+    "BB ",
+    "B  "
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:refractory_bricks_quarter"
+    "B": {
+      "item": "blacksmith:refractory_bricks"
     }
   },
   "result": {
     "id": "blacksmith:refractory_bricks_vertical_stairs",
-    "count": 1
+    "count": 4
   }
 }

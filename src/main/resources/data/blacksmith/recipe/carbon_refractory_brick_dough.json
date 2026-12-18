@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DDD",
+    "DDD",
+    "CCC"
+  ],
+  "key": {
+    "D": {
+      "item": "blacksmith:nether_refractory_brick_dough"
+    },
+    "C": {
+      "item": "blacksmith:coke"
+    }
+  },
+  "result": {
+    "id": "blacksmith:carbon_refractory_brick_dough",
+    "count": 8
+  }
+}

@@ -89,6 +89,7 @@ final class FaucetBlock extends HorizontalDirectionalBlock {
             var spout = pos.relative(state.getValue(FACING).getOpposite());
             var furnace = SmeltingFurnaceBlock.forOutlet(level, spout);
             if (furnace != null) {
+                if (furnace.pourAlloy(pos, state.getValue(FACING))) return;
                 var poured = furnace.pour(capacity, false);
                 if (poured != null) {
                     mould.setContents(poured.metal(), poured.volume());

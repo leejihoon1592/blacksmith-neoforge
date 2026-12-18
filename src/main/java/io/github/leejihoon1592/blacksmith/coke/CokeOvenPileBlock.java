@@ -8,6 +8,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -36,6 +37,11 @@ final class CokeOvenPileBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AMOUNT, BlockStateProperties.LIT);
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return true;
     }
 
     @Override
@@ -94,16 +100,21 @@ final class CokeOvenPileBlock extends Block {
         Level level = event.getLevel();
         BlockPos clicked = event.getPos();
         BlockState state = level.getBlockState(clicked);
+        boolean loadAbove = state.is(CokeOvenBlocks.RAW_ALLOY.get()) && pile == CokeOvenBlocks.COKE_OVEN_FIREWOOD.get();
         boolean clickedPile = state.is(pile);
-        if (!clickedPile && event.getFace() != Direction.UP) return;
-        BlockPos target = clickedPile ? clicked : clicked.above();
+        if (!loadAbove && !clickedPile && event.getFace() != Direction.UP) return;
+        BlockPos target = clickedPile || loadAbove ? clicked : clicked.above();
         var oven = CokeOvenStructure.findOvenForLoading(level, player.blockPosition(), target, clicked);
-        if (oven == null || (!clickedPile && clicked.getY() != oven.floor().getY())) return;
+        if (oven == null || (!loadAbove && !clickedPile && clicked.getY() != oven.floor().getY())) return;
 
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         if (level.isClientSide || oven.isActive(level)) return;
 
+        if (loadAbove) {
+            target = firewoodSpace(level, oven, pile);
+            if (target == null) return;
+        }
         while (oven.contains(target)) {
             BlockState existing = level.getBlockState(target);
             if (existing.is(pile) && existing.getValue(AMOUNT) == CAPACITY) {
@@ -116,5 +127,20 @@ final class CokeOvenPileBlock extends Block {
             if (level.setBlockAndUpdate(target, next)) stack.consume(1, player);
             return;
         }
+    }
+
+    // Fill above the bowl first, then use the remaining floor columns in wider kilns.
+    static BlockPos firewoodSpace(LevelReader level, CokeOvenStructure.Oven oven, Block pile) {
+        BlockPos fallback = null;
+        for (BlockPos p : oven.interior()) {
+            BlockState current = level.getBlockState(p);
+            if (!current.isAir() && !(current.is(pile) && current.getValue(AMOUNT) < CAPACITY)) continue;
+            if (p.getY() >= oven.floor().getY() + 3
+                    && level.getBlockState(p.atY(oven.floor().getY() + 2)).is(CokeOvenBlocks.RAW_ALLOY.get())) {
+                return p.immutable();
+            }
+            if (fallback == null) fallback = p.immutable();
+        }
+        return fallback;
     }
 }

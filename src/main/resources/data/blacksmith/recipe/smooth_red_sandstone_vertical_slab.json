@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:smooth_red_sandstone_quarter"
+    "B": {
+      "item": "minecraft:smooth_red_sandstone"
     }
   },
   "result": {
-    "id": "blacksmith:smooth_red_sandstone_vertical_slab"
+    "id": "blacksmith:smooth_red_sandstone_vertical_slab",
+    "count": 6
   }
 }

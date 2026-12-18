@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "QQ",
-    "Q "
+    "BBB",
+    "BB ",
+    "B  "
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:polished_andesite_quarter"
+    "B": {
+      "item": "minecraft:polished_andesite"
     }
   },
   "result": {
     "id": "blacksmith:polished_andesite_vertical_stairs",
-    "count": 1
+    "count": 4
   }
 }

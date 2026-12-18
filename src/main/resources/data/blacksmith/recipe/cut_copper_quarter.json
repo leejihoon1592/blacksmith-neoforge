@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:cut_copper"
+      "item": "blacksmith:cut_copper_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:cut_copper_quarter",
-    "count": 4
+    "count": 2
   }
 }

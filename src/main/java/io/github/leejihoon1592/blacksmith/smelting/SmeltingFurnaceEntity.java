@@ -10,10 +10,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import io.github.leejihoon1592.blacksmith.alloy.AlloyController;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
-final class SmeltingFurnaceEntity extends BlockEntity {
+final class SmeltingFurnaceEntity extends AlloyController {
     private ItemStack ore = ItemStack.EMPTY;
     private ItemStack fuel = ItemStack.EMPTY;
 
@@ -27,7 +28,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
     private int moltenVolume;
 
     static void tick(Level level, BlockPos pos, BlockState state, SmeltingFurnaceEntity furnace) {
-        if (furnace.burnTicks == 0 && furnace.temperature == 0 && furnace.ore.isEmpty()
+        if (furnace.burnTicks == 0 && furnace.temperature == 0 && furnace.ore.isEmpty() && !furnace.hasAlloy()
                 && !FireboxEntity.hasFuel(level, pos.below())) return;
 
         int previousTemperature = furnace.temperature;
@@ -35,14 +36,15 @@ final class SmeltingFurnaceEntity extends BlockEntity {
         int previousProgress = furnace.meltTicks;
         var material = material(furnace.ore);
         boolean assembled = SmeltingFurnaceBlock.structureProblem(level, pos) == null;
+        boolean alloy = assembled && SmeltingFurnaceBlock.isAlloy(level, pos, state);
         int inputVolume = inputVolume(furnace.ore);
-        boolean canMelt = material != null && inputVolume > 0 && furnace.canStore(material.id(), inputVolume);
+        boolean canMelt = !alloy && material != null && inputVolume > 0 && furnace.canStore(material.id(), inputVolume);
         int targetTicks = canMelt ? duration(material) : 0;
         if (assembled && furnace.burnTicks == 0) {
             var burn = FireboxEntity.takeFuel(level, pos.below());
             if (burn != null) furnace.ignite(burn.profile(), burn.duration());
         }
-        if (assembled && furnace.burnTicks == 0 && furnace.meltTicks < targetTicks) {
+        if (assembled && !alloy && furnace.burnTicks == 0 && furnace.meltTicks < targetTicks) {
             int burn = SmeltingFuel.burnTime(furnace.fuel);
             if (burn > 0) {
                 furnace.burningFuel = SmeltingFuel.of(furnace.fuel);
@@ -73,6 +75,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
             furnace.meltTicks = 0;
             furnace.setChanged();
         }
+        if (alloy) furnace.tickAlloy(state.is(SmeltingBlocks.CARBON_BRICK_FURNACE.get()) ? 1 : 0);
         if (previousTemperature != furnace.temperature || previousBurn != furnace.burnTicks
                 || previousProgress != furnace.meltTicks) {
             furnace.setChanged();
@@ -86,7 +89,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
     record Pour(String metal, int volume) {}
 
     Pour pour(int capacity, boolean allowPartial) {
-        if (moltenVolume == 0 || (!allowPartial && moltenVolume < capacity)) return null;
+        if (alloyMode() || moltenVolume == 0 || (!allowPartial && moltenVolume < capacity)) return null;
         int volume = Math.min(moltenVolume, capacity);
         Pour poured = new Pour(moltenMetal, volume);
         moltenVolume -= volume;
@@ -114,7 +117,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
         return material == null ? 0 : Math.min(100, (int) (100L * meltTicks / duration(material)));
     }
 
-    int temperature() { return temperature; }
+    @Override protected int temperature() { return temperature; }
     int burnTicks() { return burnTicks; }
     int moltenVolume() { return moltenVolume; }
     ItemStack input(int slot) { return slot == 0 ? ore : fuel; }
@@ -134,7 +137,36 @@ final class SmeltingFurnaceEntity extends BlockEntity {
                 : SmeltingFuel.burnTime(stack) > 0;
     }
 
-    boolean canView(Player player) {
+    private boolean alloyMode() {
+        return level != null && SmeltingFurnaceBlock.isAlloy(level, worldPosition, getBlockState());
+    }
+
+    void clearFailedAlloy() { if (alloyMode()) resetFailedBatch(); }
+
+    void openAlloyMenu(Player player) {
+        openAlloy(player, viewer -> alloyMode() && validStructure(viewer));
+    }
+
+    boolean pourAlloy(BlockPos tap, Direction face) {
+        return alloyMode() && pourAt(tap, face);
+    }
+
+    @Override protected boolean pour(CompoundTag data) {
+        if (!alloyMode() || remainingPours() == 0) return false;
+        BlockPos center = worldPosition.relative(getBlockState().getValue(SmeltingFurnaceBlock.FACING).getOpposite(), 2);
+        for (BlockPos spout : BlockPos.betweenClosed(center.offset(-2,-1,-2), center.offset(2,2,2))) {
+            BlockState state = level.getBlockState(spout);
+            if (!(state.getBlock() instanceof BrickSpoutBlock)
+                    || SmeltingFurnaceBlock.forOutlet(level, spout) != this) continue;
+            Direction face = state.getValue(BrickSpoutBlock.FACING);
+            if (transfer(spout.relative(face), face, data)) return true;
+        }
+        return false;
+    }
+
+    boolean canView(Player player) { return !alloyMode() && validStructure(player); }
+
+    private boolean validStructure(Player player) {
         return level != null && !isRemoved() && level == player.level()
                 && level.getBlockState(worldPosition).is(getBlockState().getBlock())
                 && level.getBlockEntity(worldPosition) == this
@@ -196,6 +228,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
 
     void dropInputs() {
         if (level == null) return;
+        dropInputs(level);
         if (!ore.isEmpty()) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), ore);
         if (!fuel.isEmpty()) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), fuel);
     }
@@ -203,6 +236,9 @@ final class SmeltingFurnaceEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        CompoundTag alloy = new CompoundTag();
+        saveAlloy(alloy, registries);
+        tag.put("Alloy", alloy);
         tag.putInt("Temperature", temperature);
         tag.putInt("BurnTicks", burnTicks);
         tag.putString("BurningFuel", burningFuel.savedName());
@@ -216,6 +252,7 @@ final class SmeltingFurnaceEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (tag.contains("Alloy")) loadAlloy(tag.getCompound("Alloy"), registries);
         temperature = Math.max(0, tag.getInt("Temperature"));
         burnTicks = Math.max(0, tag.getInt("BurnTicks"));
         burningFuel = SmeltingFuel.restore(tag.getString("BurningFuel"));

@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "QQ",
-    "Q "
+    "BBB",
+    "BB ",
+    "B  "
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:smooth_quartz_quarter"
+    "B": {
+      "item": "minecraft:smooth_quartz"
     }
   },
   "result": {
     "id": "blacksmith:smooth_quartz_vertical_stairs",
-    "count": 1
+    "count": 4
   }
 }

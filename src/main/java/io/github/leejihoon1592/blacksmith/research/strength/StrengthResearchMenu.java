@@ -2,33 +2,28 @@ package io.github.leejihoon1592.blacksmith.research.strength;
 
 import io.github.leejihoon1592.blacksmith.item.MetalIngotItem;
 import io.github.leejihoon1592.blacksmith.item.ObservationItem;
+import io.github.leejihoon1592.blacksmith.research.MaterialTestMenu;
+import io.github.leejihoon1592.blacksmith.research.ResearchBlockEntity;
 import io.github.leejihoon1592.blacksmith.research.ResearchRegistry;
 import io.github.leejihoon1592.blacksmith.research.ResearchSupplies;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-public final class StrengthResearchMenu extends AbstractContainerMenu {
+public final class StrengthResearchMenu extends MaterialTestMenu {
     private final Container contents;
     private final boolean serverSide;
-    private final int machineSlots;
 
     static final int FIRST_SCRATCH_BUTTON = 2;
-    private static final int APPRAISAL_SLOT = 7;
-    private static final int PAPER_SLOT = 8;
-    private static final int PEN_SLOT = 9;
     private final DataSlot[] scratchObservations = new DataSlot[StrengthCandidates.TURNS];
     private final DataSlot candidateStart = DataSlot.standalone();
     private ItemStack scratchSample = ItemStack.EMPTY;
 
     public StrengthResearchMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(13), false);
+        this(id, inventory, new SimpleContainer(ResearchBlockEntity.SIZE), false);
     }
 
     public StrengthResearchMenu(int id, Inventory inventory, Container contents) {
@@ -39,51 +34,23 @@ public final class StrengthResearchMenu extends AbstractContainerMenu {
         super(ResearchRegistry.STRENGTH_MENU.get(), id);
         this.contents = contents;
         this.serverSide = serverSide;
-        for (int i = 0; i < StrengthCandidates.TURNS; i++) {
-            addSlot(new Slot(contents, i + 1, 20 + i * 19, 82) {
-                @Override public boolean mayPlace(ItemStack stack) { return false; }
-            });
-        }
+        addOutputs(contents, StrengthCandidates.TURNS, 20, 82, 19);
         for (int i = 0; i < scratchObservations.length; i++) {
             scratchObservations[i] = addDataSlot(DataSlot.standalone());
         }
         addDataSlot(candidateStart);
-        addSlot(new Slot(contents, PAPER_SLOT, 49, 42) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(Items.PAPER); }
-        });
-        addSlot(new Slot(contents, PEN_SLOT, 69, 42) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(ResearchRegistry.PEN.get()); }
-            @Override public int getMaxStackSize() { return 1; }
-        });
-        addSlot(new Slot(contents, APPRAISAL_SLOT, 96, 42) {
-            @Override public void setChanged() {
-                super.setChanged();
-                if (serverSide) updateScratchSample();
-            }
+        addInputs(contents, 96, 49, 69, 42, false);
+        onSampleChanged();
+        addPlayerSlots(inventory);
+    }
 
-            @Override public boolean mayPlace(ItemStack stack) {
-                return stack.getItem() instanceof MetalIngotItem;
-            }
-
-            @Override public int getMaxStackSize() {
-                return 1;
-            }
-        });
+    @Override protected void onSampleChanged() {
         if (serverSide) updateScratchSample();
-        machineSlots = slots.size();
-        for (int row = 0; row < 3; row++) {
-            for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, 79 + column * 18, 154 + row * 18));
-            }
-        }
-        for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 79 + column * 18, 212));
-        }
     }
 
     private void updateScratchSample() {
         for (DataSlot observation : scratchObservations) observation.set(0);
-        scratchSample = contents.getItem(APPRAISAL_SLOT);
+        scratchSample = contents.getItem(SAMPLE_SLOT);
         ItemStack sample = scratchSample;
         if (sample.getItem() instanceof MetalIngotItem ingot) {
             candidateStart.set(StrengthCandidates.forTurn(halfPointStrength(ingot), 1).getFirst());
@@ -118,14 +85,14 @@ public final class StrengthResearchMenu extends AbstractContainerMenu {
     public record ScratchObservation(int start, int selected, ScratchResult result) {}
 
     @Override public void broadcastChanges() {
-        if (serverSide && scratchSample != contents.getItem(APPRAISAL_SLOT)) {
+        if (serverSide && scratchSample != contents.getItem(SAMPLE_SLOT)) {
             updateScratchSample();
         }
         super.broadcastChanges();
     }
 
     private boolean scratch(Player player, int button) {
-        if (scratchSample != contents.getItem(APPRAISAL_SLOT)) {
+        if (scratchSample != contents.getItem(SAMPLE_SLOT)) {
             updateScratchSample();
             return false;
         }
@@ -161,20 +128,4 @@ public final class StrengthResearchMenu extends AbstractContainerMenu {
         return contents.stillValid(player);
     }
 
-    @Override public ItemStack quickMoveStack(Player player, int index) {
-        if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-        Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getItem();
-        ItemStack original = stack.copy();
-        if (index < machineSlots) {
-            if (!moveItemStackTo(stack, machineSlots, slots.size(), true)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, 0, machineSlots, false)) {
-            return ItemStack.EMPTY;
-        }
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
-        slot.onTake(player, stack);
-        return original;
-    }
 }

@@ -21,7 +21,7 @@ public final class ResearchMenu extends AbstractContainerMenu {
     private final int machineSlots;
     private InteractionHand hand;
     public ResearchMenu(int id, Inventory inventory, FriendlyByteBuf buf) {
-        this(id, inventory, buf.readInt(), new SimpleContainer(13), null, new SimpleContainerData(4), buf.readList(b -> b.readUtf(128)));
+        this(id, inventory, buf.readInt(), new SimpleContainer(ResearchBlockEntity.SIZE), null, new SimpleContainerData(4), buf.readList(b -> b.readUtf(128)));
     }
     public ResearchMenu(int id, Inventory inventory, ResearchBlockEntity station) {
         this(id, inventory, station.thermalMenuMode(), station, station, new ContainerData() {
@@ -79,7 +79,7 @@ public final class ResearchMenu extends AbstractContainerMenu {
         ItemStack held=player.getItemInHand(hand);
         ResearchData.syncJournal(player, held);
         player.openMenu(new SimpleMenuProvider((id,inventory,p)-> {
-            SimpleContainer contents=new SimpleContainer(13); contents.setItem(0,held);
+            SimpleContainer contents=new SimpleContainer(ResearchBlockEntity.SIZE); contents.setItem(0,held);
             ResearchMenu menu=new ResearchMenu(id,inventory,2,contents,null,new SimpleContainerData(4),ResearchData.ids());
             menu.hand=hand; return menu;
         },Component.translatable("item.blacksmith.material_journal")),buf->writeOpen(buf,2));

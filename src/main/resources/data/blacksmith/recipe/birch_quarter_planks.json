@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:birch_planks"
+      "item": "blacksmith:birch_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:birch_quarter_planks",
-    "count": 4
+    "count": 2
   }
 }

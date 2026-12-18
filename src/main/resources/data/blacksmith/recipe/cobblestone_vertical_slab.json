@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:cobblestone_quarter"
+    "B": {
+      "item": "minecraft:cobblestone"
     }
   },
   "result": {
-    "id": "blacksmith:cobblestone_vertical_slab"
+    "id": "blacksmith:cobblestone_vertical_slab",
+    "count": 6
   }
 }

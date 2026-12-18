@@ -2,15 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "Q",
-    "Q"
+    "B",
+    "B",
+    "B"
   ],
   "key": {
-    "Q": {
-      "item": "blacksmith:purpur_block_quarter"
+    "B": {
+      "item": "minecraft:purpur_block"
     }
   },
   "result": {
-    "id": "blacksmith:purpur_block_vertical_slab"
+    "id": "blacksmith:purpur_block_vertical_slab",
+    "count": 6
   }
 }

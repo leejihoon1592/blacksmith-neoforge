@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:oak_planks"
+      "item": "blacksmith:oak_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:oak_quarter_planks",
-    "count": 4
+    "count": 2
   }
 }

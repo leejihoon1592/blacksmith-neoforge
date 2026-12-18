@@ -3,11 +3,11 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:deepslate_bricks"
+      "item": "blacksmith:deepslate_bricks_vertical_slab"
     }
   ],
   "result": {
     "id": "blacksmith:deepslate_bricks_quarter",
-    "count": 4
+    "count": 2
   }
 }
